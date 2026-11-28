@@ -41,9 +41,10 @@ Dictated clinic-only notes in the KL "Addendum to clinical record" layout, saved
 
 ## Treatment forms (forms.html)
 
-Per-treatment documents and a tick-through suitability checklist (SkinPen first). Add a treatment by adding an entry to `TREATMENTS` in forms.html and its PDFs under `forms/<treatment>/`.
+Per-treatment documents (SkinPen, skin boosters, anti-wrinkle, skin consultation) and a tick-through suitability checklist (SkinPen). Add a treatment by adding an entry to `TREATMENTS` in forms.html and its PDFs under `forms/<treatment>/`.
 
 - Documents (aftercare, information leaflet, consent form, blank checklist) open or send from the iPad. They hold no client details.
+- Private handouts that name prescription medicines (anti-wrinkle leaflet and consent, skin consultation take-home sheet) are NOT in this repo. They are added once on the iPad with "Add from Files" and kept on the device only (IndexedDB).
 - The suitability checklist makes a KL-branded PDF with the practitioner's saved name, IMC number and signature (from Clinical notes). Use the client number, never the name. Answers stay on the iPad only (IndexedDB) until "Start new checklist", or 3 days. The outcome can be added to today's clinical note.
 
 Invoices can now be made as a Receipt (paid in clinic, with date and method).

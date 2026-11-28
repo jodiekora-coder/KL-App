@@ -109,7 +109,7 @@ textarea{resize:vertical;min-height:90px;font:400 16px/1.45 var(--sans)}
 </style></head><body>
 <div class="wrap">
 <header>
-  <div><div class="eyebrow">Kora Lawler Aesthetics · clinic only · <span>version 22</span></div>
+  <div><div class="eyebrow">Kora Lawler Aesthetics · clinic only · <span>version 23</span></div>
   <h1>Treatment <em>forms</em></h1></div>
   <div class="chips" id="treatments" role="group" aria-label="Treatment"></div>
 </header>
@@ -118,8 +118,10 @@ textarea{resize:vertical;min-height:90px;font:400 16px/1.45 var(--sans)}
   <div class="sect-h"><h2 id="h-docs">Documents</h2><small>open, print or send</small></div>
   <div class="docs" id="docs"></div>
   <p class="hint">Tap <b>Send</b> to share by WhatsApp, Mail or AirDrop, or to save to Files.</p>
+  <div id="private-box" class="alert" hidden><b>🔒 Private handouts</b> are kept on this iPad only, never online, because they name prescription medicines. Add them once from Files: <label class="btn small primary" style="margin-left:6px">Add from Files<input type="file" id="priv-in" accept="application/pdf,image/*" multiple hidden></label></div>
 </section>
 
+<div id="check-wrap" style="display:grid;gap:16px">
 <section class="card" aria-labelledby="h-check">
   <div class="sect-h"><h2 id="h-check" data-title>Suitability checklist</h2><button class="btn small" type="button" id="new-check">Start new checklist</button></div>
   <p class="privacy">🔒 Tick through on the iPad and make a PDF for Clever Clinic. Stays on this iPad only. Use the client number, never the name. Wiped by <b>Start new checklist</b>, or by itself after 3 days.</p>
@@ -150,6 +152,7 @@ textarea{resize:vertical;min-height:90px;font:400 16px/1.45 var(--sans)}
     <div class="preview" id="preview"></div>
   </div>
 </section>
+</div>
 </div>
 
 <nav class="appnav" aria-label="App sections">
@@ -222,7 +225,20 @@ const TREATMENTS={
      'Surgical scars only: at least 6 to 8 weeks since surgery, wound fully closed',
      'Treatment stays outside the orbital rim (no eyelids)',
      'Consent signed in Clever Clinic; photo consent recorded']}],
-   outcomes:['Suitable','Suitable with changes','Not suitable today','Refer to GP or dermatologist']}}};
+   outcomes:['Suitable','Suitable with changes','Not suitable today','Refer to GP or dermatologist']}},
+ boosters:{name:'Skin boosters',
+  docs:[
+   {t:'Aftercare sheet',d:'Restylane skin booster aftercare',files:[['A4 PDF','forms/skin-boosters/KL-Restylane-skin-booster-aftercare-A4.pdf'],['Phone image','forms/skin-boosters/KL-Restylane-skin-booster-aftercare-phone.jpg']]},
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/skin-boosters/KL-consent-skin-boosters-A4.pdf']]}]},
+ antiwrinkle:{name:'Anti-wrinkle',
+  docs:[
+   {t:'Aftercare sheet',d:'For the client on the day of treatment',files:[['A4 PDF','forms/anti-wrinkle/KL-anti-wrinkle-aftercare-A4.pdf'],['Phone image','forms/anti-wrinkle/KL-anti-wrinkle-aftercare-phone.jpg']]},
+   {t:'Information leaflet',d:'Private handout, given after the consultation',files:[['A4 PDF','private:KL-anti-wrinkle-leaflet-A4.pdf'],['Phone image','private:KL-anti-wrinkle-leaflet-phone.jpg']]},
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','private:KL-consent-anti-wrinkle-A4.pdf']]}]},
+ skinconsult:{name:'Skin consultation',
+  docs:[
+   {t:'After your skin consultation',d:'Private take-home sheet',files:[['A4 PDF','private:KL-skin-consultation-aftercare-A4.pdf'],['Phone image','private:KL-skin-consultation-aftercare-phone.jpg']]},
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/skin-consultation/KL-consent-skin-consultation-A4.pdf']]}]}};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -234,7 +250,7 @@ const shortDate=iso=>{if(!iso)return '';const [y,m,d]=iso.split('-');return d+'/
 const plain=h=>h.replace(/<sup>®<\/sup>/g,'®').replace(/<[^>]+>/g,'');
 const KEEP_MS=3*24*3600*1000;
 let tk=localStorage.getItem('kl-forms-treatment')||'skinpen';if(!TREATMENTS[tk])tk='skinpen';
-const T=()=>TREATMENTS[tk],C=()=>T().check;
+const T=()=>TREATMENTS[tk],C=()=>T().check||null;
 
 /* ---------- state: IndexedDB on this device only ---------- */
 const BLANK=()=>({tk,client:'',date:today(),age:'',fitz:'',concerns:[],areas:[],a:{},outcome:'',notes:'',updated:Date.now()});
@@ -252,13 +268,30 @@ async function load(){S=BLANK();try{const d=await idb('readonly',s=>s.get('draft
 /* ---------- render ---------- */
 function renderTreatments(){$('treatments').innerHTML=Object.entries(TREATMENTS).map(([k,t])=>`<button class="chip" type="button" data-t="${k}" aria-pressed="${k===tk}">${esc(t.name)}</button>`).join('');
   $('treatments').querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{tk=b.dataset.t;try{localStorage.setItem('kl-forms-treatment',tk)}catch(e){}await load();renderAll()})}
-function renderDocs(){$('docs').innerHTML=T().docs.map((d,i)=>`<div class="doc"><b>${esc(d.t)}</b><small>${esc(d.d)}</small>
-  ${d.files.map((f,j)=>`<div class="tools"><span style="flex:1;font-size:13px">${esc(f[0])}</span><a class="btn small" href="${f[1]}" target="_blank" rel="noopener">Open</a><button class="btn small primary" type="button" data-send="${i}-${j}">Send</button></div>`).join('')}</div>`).join('');
-  $('docs').querySelectorAll('[data-send]').forEach(b=>b.onclick=async()=>{const [i,j]=b.dataset.send.split('-').map(Number);const f=T().docs[i].files[j];
-    try{const r=await fetch(f[1]);const blob=await r.blob();const file=new File([blob],f[1].split('/').pop(),{type:blob.type});
+const PRIV=new Map();
+async function loadPrivate(){try{const keys=await idb('readonly',st=>st.getAllKeys());for(const k of keys||[]){if(String(k).startsWith('file:')){const v=await idb('readonly',st=>st.get(k));if(v)PRIV.set(String(k).slice(5),v)}}}catch(e){}}
+function renderDocs(){const docs=T().docs;let needPriv=false;
+  $('docs').innerHTML=docs.map((d,i)=>`<div class="doc"><b>${esc(d.t)}</b><small>${esc(d.d)}</small>
+  ${d.files.map((f,j)=>{const priv=f[1].startsWith('private:');const have=!priv||PRIV.has(f[1].slice(8));if(priv)needPriv=true;
+    return `<div class="tools"><span style="flex:1;font-size:13px">${priv?'🔒 ':''}${esc(f[0])}</span>${have?`<button class="btn small" type="button" data-open="${i}-${j}">Open</button><button class="btn small primary" type="button" data-send="${i}-${j}">Send</button>`:'<span class="hint">Not added yet</span>'}</div>`}).join('')}</div>`).join('');
+  $('private-box').hidden=!needPriv;
+  const getFile=async(i,j)=>{const f=T().docs[i].files[j];
+    if(f[1].startsWith('private:')){const n=f[1].slice(8);const v=PRIV.get(n);return new File([v],n,{type:v.type||(n.endsWith('.pdf')?'application/pdf':'image/jpeg')})}
+    const r=await fetch(f[1]);const blob=await r.blob();return new File([blob],f[1].split('/').pop(),{type:blob.type})};
+  $('docs').querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{const [i,j]=b.dataset.open.split('-').map(Number);const f=T().docs[i].files[j];
+    if(!f[1].startsWith('private:')){window.open(f[1],'_blank','noopener');return}
+    try{const file=await getFile(i,j);const u=URL.createObjectURL(file);window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),120000)}catch(e){$('status').textContent='Couldn’t open that file.'}});
+  $('docs').querySelectorAll('[data-send]').forEach(b=>b.onclick=async()=>{const [i,j]=b.dataset.send.split('-').map(Number);
+    try{const file=await getFile(i,j);
       if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:T().docs[i].t});return}
       const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
     catch(e){if(!e||e.name!=='AbortError')$('status').textContent='Couldn’t open that file. Check the internet connection and try again.'}})}
+$('priv-in').onchange=async e=>{const files=[...e.target.files];e.target.value='';const wanted=new Set();
+  for(const t of Object.values(TREATMENTS))for(const d of t.docs)for(const f of d.files)if(f[1].startsWith('private:'))wanted.add(f[1].slice(8));
+  let added=0,skipped=[];
+  for(const f of files){const base=f.name.replace(/ \(\d+\)(?=\.\w+$)/,'');if(!wanted.has(base)){skipped.push(f.name);continue}
+    const blob=new Blob([await f.arrayBuffer()],{type:f.type});try{await idb('readwrite',st=>st.put(blob,'file:'+base));PRIV.set(base,blob);added++}catch(err){skipped.push(f.name)}}
+  renderDocs();$('status').textContent=(added?added+' private handout'+(added>1?'s':'')+' added to this iPad. ':'')+(skipped.length?'Not recognised: '+skipped.join(', ')+'. Use the files exactly as sent.':'')};
 function chipRow(list,sel,key){return `<div class="chips">${list.map((x,i)=>`<button class="chip" type="button" data-${key}="${i}" aria-pressed="${sel.includes(x)}">${esc(x)}</button>`).join('')}</div>`}
 function renderCheck(){const c=C();document.querySelector('[data-title]').innerHTML=esc(T().name)+' suitability checklist';
   const host=$('check-body');
@@ -276,7 +309,7 @@ function renderCheck(){const c=C();document.querySelector('[data-title]').innerH
   evaluate()}
 function toggle(arr,x){const i=arr.indexOf(x);if(i<0)arr.push(x);else arr.splice(i,1)}
 function renderFields(){$('f-client').value=S.client;$('f-date').value=S.date;$('f-age').value=S.age;$('f-fitz').value=S.fitz;$('f-notes').value=S.notes}
-function renderAll(){renderTreatments();renderDocs();renderFields();renderCheck()}
+function renderAll(){renderTreatments();renderDocs();$('check-wrap').hidden=!C();if(!C())return;renderFields();renderCheck()}
 $('f-client').oninput=e=>{S.client=e.target.value;save()};$('f-date').oninput=e=>{S.date=e.target.value;save()};
 $('f-age').oninput=e=>{S.age=e.target.value;const c=C(),g=c.groups.find(x=>x.k==='contra');const n=parseInt(S.age,10);
   if(g&&c.minAge&&!isNaN(n)){const i=g.items.findIndex(t=>/^Under \d+ years/.test(t));if(i>=0){const arr=S.a.contra=S.a.contra||[];arr[i]=n<c.minAge?'yes':'no';renderCheck()}}save()};
@@ -286,7 +319,7 @@ $('f-notes').oninput=e=>{S.notes=e.target.value;save()};
 /* ---------- what the answers mean ---------- */
 function flags(){const out={contra:[],prec:[],day:[],open:0};for(const g of C().groups){const arr=S.a[g.k]||[];g.items.forEach((it,i)=>{const v=arr[i]||'';if(!v)out.open++;
   else if((g.bad==='yes'||g.bad==='caution')&&v==='yes')out[g.k].push(it);else if(g.bad==='no'&&v==='no')out[g.k].push(it)})}return out}
-function evaluate(){const f=flags();const el=$('suggest');
+function evaluate(){if(!C())return;const f=flags();const el=$('suggest');
   document.querySelectorAll('[data-row]').forEach(r=>{const [k,i]=r.dataset.row.split('-');const g=C().groups.find(x=>x.k===k);const v=(S.a[k]||[])[+i];r.classList.toggle('flag',(g.bad!=='no'&&v==='yes')||(g.bad==='no'&&v==='no'))});
   const n=parseInt(S.age,10);$('age-warn').hidden=!(C().minAge&&!isNaN(n)&&n<C().minAge);$('age-warn').textContent='Under '+C().minAge+': not suitable for '+T().name+'.';
   let msg,bad=false;
@@ -399,7 +432,7 @@ async function fresh(){await wipe();S=BLANK();made=null;$('result').hidden=true;
 $('new-check').onclick=()=>{const b=$('new-check');if(!armed){b.textContent='Tap again to wipe';armed=setTimeout(()=>{armed=0;b.textContent='Start new checklist'},4000);return}clearTimeout(armed);armed=0;b.textContent='Start new checklist';fresh()};
 $('done-new').onclick=fresh;
 
-(async()=>{await load();renderAll()})();
+(async()=>{await loadPrivate();await load();renderAll()})();
 })();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
