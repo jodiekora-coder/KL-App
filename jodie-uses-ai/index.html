@@ -82,7 +82,7 @@ function videoBox(key,v){const w=el('div');const mk='v-'+key;
   else{const b=el('div','ticks');const ad=el('button','btn','Add video from Files');ad.type='button';const inp=document.createElement('input');inp.type='file';inp.accept='video/*';inp.hidden=true;inp.onchange=async()=>{const fl=inp.files[0];if(fl){await put(mk,fl);draw()}};ad.onclick=()=>inp.click();b.append(ad,inp);if(plan.threadUrl){const a=el('a','btn','Open in thread');a.href=plan.threadUrl;a.target='_blank';a.rel='noopener';a.style.textDecoration='none';b.append(a)}w.append(b)}};
  draw();return w}
 function resFile(r){const w=el('div','ticks');const f=r.file;const mk=()=>toFile('data:'+(f.type||'application/pdf')+';base64,'+f.data,f.name,f.type||'application/pdf');
- const op=el('button','btn','Open');op.type='button';op.onclick=async()=>{const fl=await mk();const u=URL.createObjectURL(fl);overlay(o=>{const fr=document.createElement('iframe');fr.src=u;fr.title=r.title;fr.style.cssText='width:100%;flex:1;min-height:70vh;border:0;background:#fff;border-radius:8px';o.append(fr)})};
+ const op=el('button','btn','Open');op.type='button';op.onclick=()=>{const bin=atob(f.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u8],{type:f.type||'application/pdf'}));const w=window.open(url,'_blank');if(!w){overlay(o=>{const a=el('a','btn','Tap to open '+r.title);a.href=url;a.target='_blank';a.rel='noopener';a.style.textDecoration='none';o.append(a)})}};
  const sv=el('button','btn','Save or share');sv.type='button';sv.onclick=async()=>{const fl=await mk();if(!(await shareFiles([fl],r.title))){const a=document.createElement('a');a.href=URL.createObjectURL(fl);a.download=f.name;a.click()}};w.append(op,sv);return w}
 function renderRes(){const L=plan.resources;if(!L||!L.length)return;const d=el('details','res');const s=el('summary');const wt=el('div','wt');wt.append(el('h3',null,'Income and resources'),el('span',null,'Starter guide and other things that could earn income'));const c=el('span','cnt');c.textContent=L.filter(r=>r.file).length+' ready, '+L.filter(r=>!r.file).length+' ideas';s.append(wt,c);d.append(s);
  const box=el('div','days');L.forEach((r,i)=>{const card=el('div','day');const h=el('div','dh');h.append(el('b',null,r.title),el('span','tag'+(r.file?' ready':''),r.file?'Ready':'Idea'));card.append(h);if(r.note)card.append(el('div','n',r.note));
@@ -111,8 +111,11 @@ function refresh(){let tot=0,done=0;document.querySelectorAll('.tk').forEach(b=>
  if(plan)plan.weeks.forEach(w=>{let t=0,x=0;document.querySelectorAll('.tk[data-id^="w'+w.n+'-"]').forEach(b=>{t++;if(ticks[b.dataset.id])x++});const c=document.querySelector('.cnt[data-w="'+w.n+'"]');if(c)c.textContent=x+' / '+t});
  document.getElementById('pb').style.width=(tot?done/tot*100:0)+'%';document.getElementById('ps').textContent=done+' of '+tot+' ticked'}
 document.getElementById('imp').onclick=()=>file.click();
-async function loadText(t){try{const j=JSON.parse(t.trim());if(!j.weeks||!Array.isArray(j.weeks))throw 0;plan=j;await put('plan',plan);render()}catch(e){alert('That is not a Jodie Uses AI plan. Please pick Jodie-Uses-AI-plan.txt or paste its text.')}}
-file.onchange=async()=>{const f=file.files[0];if(!f)return;await loadText(await f.text());file.value=''};
+async function loadText(t,quiet){try{const j=JSON.parse(t.trim());if(!j.weeks||!Array.isArray(j.weeks))throw 0;
+ if(j.part){const base=plan||{weeks:[]};const m=new Map((base.weeks||[]).map(w=>[w.n,w]));j.weeks.forEach(w=>m.set(w.n,w));const np=Object.assign({},base,j,{weeks:[...m.values()].sort((a,b)=>a.n-b.n)});if(!j.resources&&base.resources)np.resources=base.resources;delete np.part;plan=np}
+ else plan=j;await put('plan',plan);if(!quiet)render();return true}catch(e){if(!quiet)alert('That is not a Jodie Uses AI plan. Please pick the Jodie-Uses-AI-plan files or paste the text.');return false}}
+file.multiple=true;
+file.onchange=async()=>{const fs=[...file.files];if(!fs.length)return;let ok=0;for(const f of fs){if(await loadText(await f.text(),true))ok++}file.value='';render();if(ok<fs.length)alert(ok+' of '+fs.length+' files were added. Check the others are Jodie Uses AI plan files.');else if(fs.length>1)alert('Added '+ok+' plan files.')};
 (async()=>{plan=(await get('plan'))||null;ticks=(await get('ticks'))||{};edits=(await get('edits'))||{};render();
  if(navigator.storage&&navigator.storage.persist)try{navigator.storage.persist()}catch(e){}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
