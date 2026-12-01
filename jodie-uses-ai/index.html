@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jodie Uses AI</title><meta name="theme-color" content="#0B2A35"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jodie Uses AI"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--petrol:#0B2A35;--stone:#ADA092;--caramel:#8F5A33;--cream:#F7F1E8;--bg:#F7F1E8;--fg:#0B2A35;--card:#fff;--line:#D9CFC1;--accent:#8F5A33;--mute:#5d6b70;--done:#2F6B4F;--chip:#ECE3D6;--serif:Marcellus,Georgia,serif;--sans:'DM Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0B2A35;--fg:#F7F1E8;--card:#12384a;--line:#2b4f5e;--accent:#D4A373;--mute:#a9b8bd;--done:#8fd1ae;--chip:#1b4455;color-scheme:dark}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--sans);padding:calc(env(safe-area-inset-top,0px) + 26px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 60px) max(16px,env(safe-area-inset-left,0px))}
+main{max-width:820px;margin:0 auto}
+h1,h2,h3{font-family:var(--serif);text-transform:uppercase;letter-spacing:.04em;font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.1}
+.eb{font-family:var(--serif);text-transform:uppercase;letter-spacing:.2em;font-size:13px;color:var(--accent)}
+.sub{color:var(--mute);margin:8px 0 14px}
+.bar{height:8px;background:var(--chip);border-radius:8px;overflow:hidden;margin:6px 0 4px}.bar i{display:block;height:100%;background:var(--accent);width:0}
+.stats{font-size:14px;color:var(--mute)}
+.chap{margin:34px 0 12px;padding-top:16px;border-top:2px solid var(--accent)}.chap h2{font-size:22px}
+details.wk{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+details.wk>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:56px}
+details.wk>summary::-webkit-details-marker{display:none}
+.wt{min-width:0}.wt h3{font-size:18px}.wt span{font-size:14px;color:var(--mute)}
+.cnt{font-size:13px;white-space:nowrap;background:var(--chip);padding:4px 10px;border-radius:20px}
+.days{padding:0 12px 14px;display:grid;gap:12px}
+.day{border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.dh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}.dh b{font-family:var(--serif);letter-spacing:.06em;text-transform:uppercase}.dh span{color:var(--mute);font-size:14px}
+.row{padding:10px 0;border-top:1px dashed var(--line);min-width:0}
+.k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.t{font-weight:500;margin:2px 0}.n{color:var(--mute);font-size:14px}
+.ticks{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tk,.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:30px;background:transparent;color:var(--fg);font:inherit;font-size:15px;cursor:pointer}
+.btn{border-color:var(--accent);color:var(--accent)}.btn.solid{background:var(--petrol);color:var(--cream);border-color:var(--petrol)}
+.tk[aria-pressed=true]{background:var(--done);border-color:var(--done);color:#fff}
+.tk:focus-visible,summary:focus-visible,.btn:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.box{width:18px;height:18px;border:2px solid currentColor;border-radius:4px;display:inline-block;position:relative}
+.tk[aria-pressed=true] .box:after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.th{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0}
+.th img{width:120px;height:auto;border-radius:6px;scroll-snap-align:start;border:1px solid var(--line);flex:none}
+.cl{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:10px 0 4px}
+textarea{width:100%;min-height:92px;background:var(--chip);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:14px/1.45 var(--sans);resize:vertical}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:22px}
+.empty p{margin:0 0 14px}.small{font-size:13px;color:var(--mute)}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+</style></head><body><main>
+<div class=eb>Content planner</div><h1>Jodie Uses AI</h1>
+<p class=sub>One video a day, three carousels a week, everything to Story. Everything here stays on this iPad.</p>
+<div id=bar hidden><div class=bar><i id=pb></i></div><div class=stats id=ps></div></div>
+<div class=top id=top hidden><button class=btn id=imp type=button>Update plan from a file</button></div>
+<div id=app></div>
+<input type=file id=file accept=".json,application/json" hidden>
+</main>
+<script>
+// All data (plan, ticks, edited captions) lives in this iPad's own storage. Nothing is sent anywhere.
+const DB='jua',ST='kv';let plan=null,ticks={},edits={};
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function get(k){try{const d=await idb();return await new Promise(res=>{const q=d.transaction(ST).objectStore(ST).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch(e){return undefined}}
+async function put(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const app=document.getElementById('app'),file=document.getElementById('file');
+function tick(id,label){const b=el('button','tk');b.type='button';b.dataset.id=id;b.setAttribute('aria-pressed','false');b.append(el('span','box'),el('span',null,label));
+ b.onclick=()=>{ticks[id]?delete ticks[id]:ticks[id]=1;refresh();put('ticks',ticks)};return b}
+function field(id,label,text,rows){const w=el('div');w.append(el('label','cl',label));const t=document.createElement('textarea');t.id='f-'+id;t.value=edits[id]??text??'';if(rows)t.style.minHeight=rows;
+ t.oninput=()=>{edits[id]=t.value};t.onchange=()=>put('edits',edits);w.append(t);
+ const b=el('button','btn','Copy');b.type='button';b.style.marginTop='6px';b.onclick=async()=>{try{await navigator.clipboard.writeText(t.value);b.textContent='Copied'}catch(e){t.select();b.textContent='Selected, press Copy'}setTimeout(()=>b.textContent='Copy',1600)};w.append(b);return w}
+function render(){app.textContent='';const bar=document.getElementById('bar'),top=document.getElementById('top');
+ if(!plan){bar.hidden=true;top.hidden=true;const e=el('div','empty');e.append(el('p',null,'No plan on this iPad yet. Add the plan file Claude sends you (Jodie-Uses-AI-plan.json) and it will appear here.'));
+  const b=el('button','btn solid','Add plan from Files');b.type='button';b.onclick=()=>file.click();e.append(b);e.append(el('p','small','The plan is saved only on this iPad. Your ticks and any caption you edit are kept when you add an updated plan.'));app.append(e);return}
+ bar.hidden=false;top.hidden=false;let chap=null;
+ plan.weeks.forEach(w=>{
+  if(w.chapter!==chap){chap=w.chapter;const c=el('div','chap');c.append(el('h2',null,chap.replace(/ \(Weeks.*\)/,'')));app.append(c)}
+  const d=el('details','wk');const k='open-w'+w.n;if(w.n===(plan.openWeek||1))d.open=true;
+  const s=el('summary');const wt=el('div','wt');wt.append(el('h3',null,'Week '+w.n+': '+w.title),el('span',null,w.theme||''));const cnt=el('span','cnt');cnt.dataset.w=w.n;s.append(wt,cnt);d.append(s);
+  const days=el('div','days');
+  w.days.forEach(dy=>{const key='w'+w.n+'-'+dy.d.toLowerCase();const card=el('div','day');const h=el('div','dh');h.append(el('b',null,dy.d),el('span',null,dy.date));card.append(h);
+   if(dy.video){const r=el('div','row');r.append(el('div','k','Video'),el('div','t',dy.video.title));if(dy.video.note)r.append(el('div','n',dy.video.note));
+    r.append(field(key+'-video-cap','Caption',dy.video.caption||'', '70px'));const tk=el('div','ticks');tk.append(tick(key+'-video-made','Made'),tick(key+'-video-posted','Posted'));r.append(tk);card.append(r)}
+   if(dy.carousel){const c=dy.carousel;const r=el('div','row');r.append(el('div','k','Carousel'),el('div','t',c.title));
+    if(c.slides&&c.slides.length){const th=el('div','th');c.slides.forEach((u,i)=>{const im=new Image();im.src=u;im.alt='Slide '+(i+1)+' of '+c.title;th.append(im)});r.append(th)}
+    r.append(field(key+'-car-ig','Instagram caption',c.ig||''),field(key+'-car-tt','TikTok photo post',c.tt||'','70px'),field(key+'-car-alt','Alt text',c.alt||'','60px'));
+    const tk=el('div','ticks');tk.append(tick(key+'-carousel-made','Made'),tick(key+'-carousel-posted','Posted'));r.append(tk);card.append(r)}
+   const st=el('div','row');st.append(el('div','k','Story'));let txt=dy.video?"Share today's video to Story":'';if(dy.carousel)txt+=(txt?' and ':'')+'share the carousel to Story';if(dy.d==='Fri')txt+='. Add a question or poll sticker.';
+   st.append(el('div','t',txt.charAt(0).toUpperCase()+txt.slice(1)));const tk=el('div','ticks');tk.append(tick(key+'-story-posted','Posted to Story'));st.append(tk);card.append(st);days.append(card)});
+  d.append(days);app.append(d)});refresh()}
+function refresh(){let tot=0,done=0;document.querySelectorAll('.tk').forEach(b=>{const on=!!ticks[b.dataset.id];b.setAttribute('aria-pressed',on);tot++;if(on)done++});
+ if(plan)plan.weeks.forEach(w=>{let t=0,x=0;document.querySelectorAll('.tk[data-id^="w'+w.n+'-"]').forEach(b=>{t++;if(ticks[b.dataset.id])x++});const c=document.querySelector('.cnt[data-w="'+w.n+'"]');if(c)c.textContent=x+' / '+t});
+ document.getElementById('pb').style.width=(tot?done/tot*100:0)+'%';document.getElementById('ps').textContent=done+' of '+tot+' ticked'}
+document.getElementById('imp').onclick=()=>file.click();
+file.onchange=async()=>{const f=file.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.weeks||!Array.isArray(j.weeks))throw 0;plan=j;await put('plan',plan);render()}catch(e){alert('That file is not a Jodie Uses AI plan. Please pick Jodie-Uses-AI-plan.json.')}file.value=''};
+(async()=>{plan=(await get('plan'))||null;ticks=(await get('ticks'))||{};edits=(await get('edits'))||{};render();
+ if(navigator.storage&&navigator.storage.persist)try{navigator.storage.persist()}catch(e){}
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+</script></body></html>
