@@ -40,6 +40,11 @@ textarea{width:100%;min-height:92px;background:var(--chip);color:var(--fg);borde
 .empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:22px}
 .empty p{margin:0 0 14px}.small{font-size:13px;color:var(--mute)}
 .top{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.th button{border:0;padding:0;background:none;flex:none;scroll-snap-align:start;cursor:pointer}
+.ov{position:fixed;inset:0;background:rgba(11,42,53,.94);z-index:50;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow:auto;color:#F7F1E8}
+.ov img{max-width:100%;max-height:70vh;border-radius:8px;margin:10px 0}.ov .gal img{max-height:none;width:min(100%,420px);display:block}
+.ov .bar2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}.ov .btn{color:#F7F1E8;border-color:#ADA092}
+video{width:100%;max-width:360px;border-radius:8px;display:block;margin-top:8px}
 </style></head><body><main>
 <div class=eb>Content planner</div><h1>Jodie Uses AI</h1>
 <p class=sub>One video a day, three carousels a week, everything to Story. Everything here stays on this iPad.</p>
@@ -54,6 +59,13 @@ const DB='jua',ST='kv';let plan=null,ticks={},edits={};
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function get(k){try{const d=await idb();return await new Promise(res=>{const q=d.transaction(ST).objectStore(ST).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch(e){return undefined}}
 async function put(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}
+async function del(k){try{const d=await idb();await new Promise(res=>{const t=d.transaction(ST,'readwrite');t.objectStore(ST).delete(k);t.oncomplete=res;t.onerror=res})}catch(e){}}
+async function shareFiles(files,title){try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title});return true}}catch(e){if(e&&e.name==='AbortError')return true}return false}
+async function toFile(u,name,type){const b=await (await fetch(u)).blob();return new File([b],name,{type:type||b.type})}
+function slug(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)}
+function overlay(build){const o=el('div','ov');const bar=el('div','bar2');const x=el('button','btn','Close');x.type='button';x.onclick=()=>o.remove();bar.append(x);o.append(bar);build(o);document.body.append(o)}
+function gallery(c,start){overlay(o=>{const note=el('p','small','Press and hold an image, then choose Save to Photos.');note.style.color='#cfc6b8';o.append(note);const g=el('div','gal');c.slides.forEach((u,i)=>{const im=new Image();im.src=u;im.alt='Slide '+(i+1);g.append(im)});o.append(g)})}
+function viewer(c,i){overlay(o=>{const im=new Image();im.src=c.slides[i];im.alt='Slide '+(i+1)+' of '+c.title;o.append(im);const b=el('div','bar2');const sv=el('button','btn','Save this image');sv.type='button';sv.onclick=async()=>{const f=await toFile(c.slides[i],slug(c.title)+'-'+(i+1)+'.jpg','image/jpeg');if(!(await shareFiles([f],c.title)))gallery(c)};b.append(sv);o.append(b)})}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 const app=document.getElementById('app'),file=document.getElementById('file');
 function tick(id,label){const b=el('button','tk');b.type='button';b.dataset.id=id;b.setAttribute('aria-pressed','false');b.append(el('span','box'),el('span',null,label));
@@ -61,6 +73,13 @@ function tick(id,label){const b=el('button','tk');b.type='button';b.dataset.id=i
 function field(id,label,text,rows){const w=el('div');w.append(el('label','cl',label));const t=document.createElement('textarea');t.id='f-'+id;t.value=edits[id]??text??'';if(rows)t.style.minHeight=rows;
  t.oninput=()=>{edits[id]=t.value};t.onchange=()=>put('edits',edits);w.append(t);
  const b=el('button','btn','Copy');b.type='button';b.style.marginTop='6px';b.onclick=async()=>{try{await navigator.clipboard.writeText(t.value);b.textContent='Copied'}catch(e){t.select();b.textContent='Selected, press Copy'}setTimeout(()=>b.textContent='Copy',1600)};w.append(b);return w}
+function videoBox(key,v){const w=el('div');const mk='v-'+key;
+ const draw=async()=>{w.textContent='';const f=await get(mk);
+  if(f){const vd=document.createElement('video');vd.controls=true;vd.playsInline=true;vd.src=URL.createObjectURL(f);w.append(vd);const b=el('div','ticks');
+   const sv=el('button','btn','Save video');sv.type='button';sv.onclick=async()=>{const ff=new File([f],slug(v.title)+'.mp4',{type:f.type||'video/mp4'});if(!(await shareFiles([ff],v.title))){const a=document.createElement('a');a.href=vd.src;a.download=ff.name;a.click()}};
+   const rm=el('button','btn','Remove');rm.type='button';rm.onclick=async()=>{await del(mk);draw()};b.append(sv,rm);w.append(b)}
+  else{const b=el('div','ticks');const ad=el('button','btn','Add video from Files');ad.type='button';const inp=document.createElement('input');inp.type='file';inp.accept='video/*';inp.hidden=true;inp.onchange=async()=>{const fl=inp.files[0];if(fl){await put(mk,fl);draw()}};ad.onclick=()=>inp.click();b.append(ad,inp);if(plan.threadUrl){const a=el('a','btn','Open in thread');a.href=plan.threadUrl;a.target='_blank';a.rel='noopener';a.style.textDecoration='none';b.append(a)}w.append(b)}};
+ draw();return w}
 function render(){app.textContent='';const bar=document.getElementById('bar'),top=document.getElementById('top');
  if(!plan){bar.hidden=true;top.hidden=true;const e=el('div','empty');e.append(el('p',null,'No plan on this iPad yet. Add the plan file Claude sends you (Jodie-Uses-AI-plan.txt) and it will appear here.'));
   const b=el('button','btn solid','Add plan from Files');b.type='button';b.onclick=()=>file.click();e.append(b);const pl=el('p','small','Or paste the plan text here:');pl.style.marginTop='14px';e.append(pl);const ta=document.createElement('textarea');ta.id='paste';ta.placeholder='Paste the plan text';e.append(ta);const pb=el('button','btn','Use pasted text');pb.type='button';pb.style.marginTop='8px';pb.onclick=()=>loadText(ta.value);e.append(pb);e.append(el('p','small','The plan is saved only on this iPad. Your ticks and any caption you edit are kept when you add an updated plan.'));app.append(e);return}
@@ -72,9 +91,10 @@ function render(){app.textContent='';const bar=document.getElementById('bar'),to
   const days=el('div','days');
   w.days.forEach(dy=>{const key='w'+w.n+'-'+dy.d.toLowerCase();const card=el('div','day');const h=el('div','dh');h.append(el('b',null,dy.d),el('span',null,dy.date));card.append(h);
    if(dy.video){const r=el('div','row');r.append(el('div','k','Video'),el('div','t',dy.video.title));if(dy.video.note)r.append(el('div','n',dy.video.note));
-    r.append(field(key+'-video-cap','Caption',dy.video.caption||'', '70px'));const tk=el('div','ticks');tk.append(tick(key+'-video-made','Made'),tick(key+'-video-posted','Posted'));r.append(tk);card.append(r)}
+    r.append(videoBox(key,dy.video));r.append(field(key+'-video-cap','Caption',dy.video.caption||'', '70px'));const tk=el('div','ticks');tk.append(tick(key+'-video-made','Made'),tick(key+'-video-posted','Posted'));r.append(tk);card.append(r)}
    if(dy.carousel){const c=dy.carousel;const r=el('div','row');r.append(el('div','k','Carousel'),el('div','t',c.title));
-    if(c.slides&&c.slides.length){const th=el('div','th');c.slides.forEach((u,i)=>{const im=new Image();im.src=u;im.alt='Slide '+(i+1)+' of '+c.title;th.append(im)});r.append(th)}
+    if(c.slides&&c.slides.length){const th=el('div','th');c.slides.forEach((u,i)=>{const bt=document.createElement('button');bt.type='button';bt.setAttribute('aria-label','Open slide '+(i+1));const im=new Image();im.src=u;im.alt='Slide '+(i+1)+' of '+c.title;bt.append(im);bt.onclick=()=>viewer(c,i);th.append(bt)});r.append(th);
+     const ab=el('div','ticks');const sa=el('button','btn','Save all '+c.slides.length+' images');sa.type='button';sa.onclick=async()=>{const fs=await Promise.all(c.slides.map((u,i)=>toFile(u,slug(c.title)+'-'+(i+1)+'.jpg','image/jpeg')));if(!(await shareFiles(fs,c.title)))gallery(c)};ab.append(sa);if(plan.threadUrl){const a=el('a','btn','Open in thread');a.href=plan.threadUrl;a.target='_blank';a.rel='noopener';a.style.textDecoration='none';ab.append(a)}r.append(ab)}
     r.append(field(key+'-car-ig','Instagram caption',c.ig||''),field(key+'-car-tt','TikTok photo post',c.tt||'','70px'),field(key+'-car-alt','Alt text',c.alt||'','60px'));
     const tk=el('div','ticks');tk.append(tick(key+'-carousel-made','Made'),tick(key+'-carousel-posted','Posted'));r.append(tk);card.append(r)}
    const st=el('div','row');st.append(el('div','k','Story'));let txt=dy.video?"Share today's video to Story":'';if(dy.carousel)txt+=(txt?' and ':'')+'share the carousel to Story';if(dy.d==='Fri')txt+='. Add a question or poll sticker.';
