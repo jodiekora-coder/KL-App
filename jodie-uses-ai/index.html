@@ -44,6 +44,7 @@ textarea{width:100%;min-height:92px;background:var(--chip);color:var(--fg);borde
 .ov{position:fixed;inset:0;background:rgba(11,42,53,.94);z-index:50;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow:auto;color:#F7F1E8}
 .ov img{max-width:100%;max-height:70vh;border-radius:8px;margin:10px 0}.ov .gal img{max-height:none;width:min(100%,420px);display:block}
 .ov .bar2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}.ov .btn{color:#F7F1E8;border-color:#ADA092}
+details.res{background:var(--card);border:1px solid var(--accent);border-radius:10px;margin:18px 0 6px}details.res>summary{list-style:none;cursor:pointer;padding:14px 16px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px}details.res>summary::-webkit-details-marker{display:none}.res .days{padding:0 12px 14px}.tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--chip);padding:3px 10px;border-radius:20px;color:var(--mute)}.tag.ready{background:var(--done);color:#fff}
 video{width:100%;max-width:360px;border-radius:8px;display:block;margin-top:8px}
 </style></head><body><main>
 <div class=eb>Content planner</div><h1>Jodie Uses AI</h1>
@@ -80,10 +81,16 @@ function videoBox(key,v){const w=el('div');const mk='v-'+key;
    const rm=el('button','btn','Remove');rm.type='button';rm.onclick=async()=>{await del(mk);draw()};b.append(sv,rm);w.append(b)}
   else{const b=el('div','ticks');const ad=el('button','btn','Add video from Files');ad.type='button';const inp=document.createElement('input');inp.type='file';inp.accept='video/*';inp.hidden=true;inp.onchange=async()=>{const fl=inp.files[0];if(fl){await put(mk,fl);draw()}};ad.onclick=()=>inp.click();b.append(ad,inp);if(plan.threadUrl){const a=el('a','btn','Open in thread');a.href=plan.threadUrl;a.target='_blank';a.rel='noopener';a.style.textDecoration='none';b.append(a)}w.append(b)}};
  draw();return w}
+function resFile(r){const w=el('div','ticks');const f=r.file;const mk=()=>toFile('data:'+(f.type||'application/pdf')+';base64,'+f.data,f.name,f.type||'application/pdf');
+ const op=el('button','btn','Open');op.type='button';op.onclick=async()=>{const fl=await mk();const u=URL.createObjectURL(fl);overlay(o=>{const fr=document.createElement('iframe');fr.src=u;fr.title=r.title;fr.style.cssText='width:100%;flex:1;min-height:70vh;border:0;background:#fff;border-radius:8px';o.append(fr)})};
+ const sv=el('button','btn','Save or share');sv.type='button';sv.onclick=async()=>{const fl=await mk();if(!(await shareFiles([fl],r.title))){const a=document.createElement('a');a.href=URL.createObjectURL(fl);a.download=f.name;a.click()}};w.append(op,sv);return w}
+function renderRes(){const L=plan.resources;if(!L||!L.length)return;const d=el('details','res');const s=el('summary');const wt=el('div','wt');wt.append(el('h3',null,'Income and resources'),el('span',null,'Starter guide and other things that could earn income'));const c=el('span','cnt');c.textContent=L.filter(r=>r.file).length+' ready, '+L.filter(r=>!r.file).length+' ideas';s.append(wt,c);d.append(s);
+ const box=el('div','days');L.forEach((r,i)=>{const card=el('div','day');const h=el('div','dh');h.append(el('b',null,r.title),el('span','tag'+(r.file?' ready':''),r.file?'Ready':'Idea'));card.append(h);if(r.note)card.append(el('div','n',r.note));
+  if(r.file)card.append(resFile(r));else{const tk=el('div','ticks');tk.append(tick('res'+i+'-chosen','Make this one'));card.append(tk)}box.append(card)});d.append(box);app.append(d)}
 function render(){app.textContent='';const bar=document.getElementById('bar'),top=document.getElementById('top');
  if(!plan){bar.hidden=true;top.hidden=true;const e=el('div','empty');e.append(el('p',null,'No plan on this iPad yet. Add the plan file Claude sends you (Jodie-Uses-AI-plan.txt) and it will appear here.'));
   const b=el('button','btn solid','Add plan from Files');b.type='button';b.onclick=()=>file.click();e.append(b);const pl=el('p','small','Or paste the plan text here:');pl.style.marginTop='14px';e.append(pl);const ta=document.createElement('textarea');ta.id='paste';ta.placeholder='Paste the plan text';e.append(ta);const pb=el('button','btn','Use pasted text');pb.type='button';pb.style.marginTop='8px';pb.onclick=()=>loadText(ta.value);e.append(pb);e.append(el('p','small','The plan is saved only on this iPad. Your ticks and any caption you edit are kept when you add an updated plan.'));app.append(e);return}
- bar.hidden=false;top.hidden=false;let chap=null;
+ bar.hidden=false;top.hidden=false;let chap=null;renderRes();
  plan.weeks.forEach(w=>{
   if(w.chapter!==chap){chap=w.chapter;const c=el('div','chap');c.append(el('h2',null,chap.replace(/ \(Weeks.*\)/,'')));app.append(c)}
   const d=el('details','wk');const k='open-w'+w.n;if(w.n===(plan.openWeek||1))d.open=true;
