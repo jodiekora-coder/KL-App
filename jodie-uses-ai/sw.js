@@ -1,4 +1,4 @@
-const V='jua-v2';const FILES=["./", "index.html", "fonts.css", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "fonts/DMSans-400.woff2", "fonts/DMSans-500.woff2", "fonts/DMSans-700.woff2", "fonts/Marcellus-400.woff2"];
+const V='jua-v3';const FILES=["./", "index.html", "fonts.css", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "fonts/DMSans-400.woff2", "fonts/DMSans-500.woff2", "fonts/DMSans-700.woff2", "fonts/Marcellus-400.woff2"];
 // install: always take fresh copies from the server, never the browser's HTTP cache
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
