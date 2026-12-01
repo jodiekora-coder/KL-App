@@ -111,8 +111,11 @@ function refresh(){let tot=0,done=0;document.querySelectorAll('.tk').forEach(b=>
  if(plan)plan.weeks.forEach(w=>{let t=0,x=0;document.querySelectorAll('.tk[data-id^="w'+w.n+'-"]').forEach(b=>{t++;if(ticks[b.dataset.id])x++});const c=document.querySelector('.cnt[data-w="'+w.n+'"]');if(c)c.textContent=x+' / '+t});
  document.getElementById('pb').style.width=(tot?done/tot*100:0)+'%';document.getElementById('ps').textContent=done+' of '+tot+' ticked'}
 document.getElementById('imp').onclick=()=>file.click();
-async function loadText(t){try{const j=JSON.parse(t.trim());if(!j.weeks||!Array.isArray(j.weeks))throw 0;plan=j;await put('plan',plan);render()}catch(e){alert('That is not a Jodie Uses AI plan. Please pick Jodie-Uses-AI-plan.txt or paste its text.')}}
-file.onchange=async()=>{const f=file.files[0];if(!f)return;await loadText(await f.text());file.value=''};
+async function loadText(t,quiet){try{const j=JSON.parse(t.trim());if(!j.weeks||!Array.isArray(j.weeks))throw 0;
+ if(j.part){const base=plan||{weeks:[]};const m=new Map((base.weeks||[]).map(w=>[w.n,w]));j.weeks.forEach(w=>m.set(w.n,w));const np=Object.assign({},base,j,{weeks:[...m.values()].sort((a,b)=>a.n-b.n)});if(!j.resources&&base.resources)np.resources=base.resources;delete np.part;plan=np}
+ else plan=j;await put('plan',plan);if(!quiet)render();return true}catch(e){if(!quiet)alert('That is not a Jodie Uses AI plan. Please pick the Jodie-Uses-AI-plan files or paste the text.');return false}}
+file.multiple=true;
+file.onchange=async()=>{const fs=[...file.files];if(!fs.length)return;let ok=0;for(const f of fs){if(await loadText(await f.text(),true))ok++}file.value='';render();if(ok<fs.length)alert(ok+' of '+fs.length+' files were added. Check the others are Jodie Uses AI plan files.');else if(fs.length>1)alert('Added '+ok+' plan files.')};
 (async()=>{plan=(await get('plan'))||null;ticks=(await get('ticks'))||{};edits=(await get('edits'))||{};render();
  if(navigator.storage&&navigator.storage.persist)try{navigator.storage.persist()}catch(e){}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
