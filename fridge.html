@@ -1,0 +1,240 @@
+<!doctype html><html lang="en-IE"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="KL App">
+<meta name="theme-color" content="#FFFBF2"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<title>KL Fridge log</title>
+<style>
+@font-face{font-family:"Instrument Serif";font-weight:400;src:url(inv/instrument-serif.ttf) format("truetype")}
+:root{
+  --navy:#00167A;--gold:#FFC83C;--cream:#FFFBF2;
+  --bg:#FFFBF2;--panel:#FFFFFF;--ink:#0B1240;--muted:#5A6187;--line:#E6DFCC;--chip:#FFF3D1;--goldtext:#8A6400;--folder:#00167A;
+  --serif:"Instrument Serif",Georgia,serif;--sans:-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000E52;--panel:#0A1D6E;--ink:#FFFBF2;--muted:#B9BEDA;--line:#24368A;--chip:#1B2C82;--goldtext:#FFC83C;--folder:#FFC83C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000E52;--panel:#0A1D6E;--ink:#FFFBF2;--muted:#B9BEDA;--line:#24368A;--chip:#1B2C82;--goldtext:#FFC83C;--folder:#FFC83C;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;padding:20px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:20px}
+header{border-bottom:1px solid var(--line);padding-bottom:14px}
+.eyebrow{font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+h1{font:400 clamp(34px,5vw,52px)/1 var(--serif);margin:6px 0 0}
+h1 em{font-style:normal;color:var(--goldtext)}
+.sub{margin:8px 0 0;color:var(--muted);max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.folder{all:unset;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;min-width:0}
+.folder:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.folder svg{width:44px;height:44px;color:var(--folder)}
+.folder b{display:block;font:400 22px/1.1 var(--serif)}
+.folder small{color:var(--muted);font-size:13px}
+.back{all:unset;cursor:pointer;color:var(--muted);font:600 13px var(--sans);letter-spacing:.06em}
+.back:focus-visible{outline:2px solid var(--gold)}
+.open h2{font:400 34px/1.05 var(--serif);margin:6px 0 4px}
+.open .sub{margin:0 0 6px}
+ul.docs{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+ul.docs li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+ul.docs li:first-child{border-top:0}
+.pill{font:600 11px var(--sans);letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--ink);white-space:nowrap}
+.note{font-size:13px;color:var(--muted)}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:600 13px var(--sans);padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.primary{background:var(--navy);color:var(--cream);border-color:var(--navy)}
+:root[data-theme="dark"] .btn.primary{background:var(--gold);color:#000E52;border-color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{background:var(--gold);color:#000E52;border-color:var(--gold)}}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.small{padding:6px 11px;font-size:12px}
+.btn.danger{color:#B3261E}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+ul.docs li .right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill.done{background:var(--navy);color:var(--cream)}
+:root[data-theme="dark"] .pill.done{background:var(--gold);color:#000E52}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill.done{background:var(--gold);color:#000E52}}
+.files{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;width:100%}
+.file{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.file .nm{flex:1 1 150px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.file small{color:var(--muted);font-size:12px;white-space:nowrap}
+.file img{width:36px;height:36px;object-fit:cover;border-radius:6px}
+.file .ic{width:36px;height:36px;border-radius:6px;background:var(--chip);display:grid;place-content:center;font:700 10px var(--sans)}
+ul.docs li.doc{flex-wrap:wrap}
+h3{font:400 22px/1.1 var(--serif);margin:18px 0 8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--navy);color:var(--cream);padding:10px 16px;border-radius:999px;font:600 13px var(--sans);z-index:30}
+.confirm{display:flex;gap:6px;align-items:center;font-size:13px}
+.backup{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.backup b{font:400 22px/1.1 var(--serif)}
+.covers{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:4px 0 14px;display:grid;gap:4px}
+.covers b.t{font:400 22px/1.1 var(--serif)}
+.cov{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.cov:first-of-type{border-top:0}
+.tick{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--gold);display:grid;place-content:center;flex:none;font:700 13px var(--sans)}
+.tick.on{background:var(--gold);color:#00167A}
+.cov .who{margin-left:auto;color:var(--muted);font-size:13px;text-align:right}
+.ask{background:var(--chip);border:1px solid var(--gold);border-radius:14px;padding:14px 16px;display:grid;gap:8px;margin:0 0 14px}
+.ask b{font:400 22px/1.1 var(--serif)}
+.ask label{display:flex;gap:10px;align-items:center;font-size:15px}
+.ask input{width:20px;height:20px;accent-color:#00167A}
+.ask em{font-style:normal;color:var(--goldtext);font-size:12px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+.chips span{font:600 11px var(--sans);padding:2px 8px;border-radius:999px;background:var(--chip)}
+.appnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px))}
+.appnav a,.appnav span{flex:0 1 200px;color:var(--muted);font:600 13px var(--sans);padding:8px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none}
+.appnav span{background:var(--chip);color:var(--ink)}
+.appnav svg{width:24px;height:24px}
+[hidden]{display:none!important}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;min-width:0}
+.card h2{font:400 26px/1.1 var(--serif);margin:0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:grid;gap:4px;font:600 13px var(--sans);color:var(--muted);min-width:0}
+label.f input,label.f textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:400 16px var(--sans);color:var(--ink);width:100%;min-width:0}
+label.f textarea{min-height:64px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--chip);cursor:pointer}
+.chk input{width:22px;height:22px;margin:0;accent-color:#00167A}
+.due{background:var(--chip);border:1px solid var(--gold);border-radius:14px;padding:12px 16px;font-size:15px}
+.due.ok{border-color:var(--line);background:var(--panel)}
+.shots{display:flex;flex-wrap:wrap;gap:8px}
+.shots figure{margin:0;position:relative}
+.shots img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.shots button{position:absolute;top:4px;right:4px;all:unset;cursor:pointer;background:var(--navy);color:var(--cream);border-radius:999px;width:22px;height:22px;display:grid;place-content:center;font:700 12px var(--sans);position:absolute}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.log li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.log .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.log .wk{font:400 22px/1.1 var(--serif)}
+.log .nums{font-size:14px;color:var(--muted)}
+.pill.bad{background:#B3261E;color:#fff}
+.log .shots img{width:64px;height:64px}
+.miss{color:#B3261E;font-weight:600}
+.status{font-size:13px;color:var(--muted);margin:0;min-height:1em}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(96vw,900px);background:var(--panel)}
+dialog img{max-width:100%;display:block}
+@media print{.appnav,.noprint{display:none!important}body{padding:0;background:#fff;color:#000}.card,.log li{break-inside:avoid;border-color:#ccc}.log .shots img{width:160px;height:auto}}
+</style></head><body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow"><a href="stock.html" style="color:inherit">Stock control</a> · Kora Lawler Aesthetics · version 25</span>
+    <h1>Fridge <em>log</em></h1>
+    <p class="sub">Once a week, add a screenshot of the week’s graph from the Inkbird app and note the lowest, highest and average temperature. The medicines fridge must stay between 2°C and 8°C.</p>
+  </header>
+  <div class="due" id="due" role="status"></div>
+
+  <section class="card noprint" aria-labelledby="h-add">
+    <h2 id="h-add">Add this week</h2>
+    <div class="row">
+      <label class="f">Week starting (Monday)<input type="date" id="f-week"></label>
+      <label class="f">Lowest °C<input id="f-min" inputmode="decimal" placeholder="e.g. 3.8"></label>
+      <label class="f">Highest °C<input id="f-max" inputmode="decimal" placeholder="e.g. 6.2"></label>
+      <label class="f">Average °C<input id="f-avg" inputmode="decimal" placeholder="e.g. 4.9"></label>
+      <label class="f">Checked by (initials)<input id="f-init" autocapitalize="characters" maxlength="6" placeholder="JK"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="f-ok"><span>Stayed within 2°C to 8°C all week</span></label>
+    <label class="f" id="note-row">What happened and what you did (for anything outside 2°C to 8°C)<textarea id="f-note" placeholder="e.g. Door left open during stock delivery, peak 9.1°C for 12 minutes. Back in range by itself. Stock checked, no action needed."></textarea></label>
+    <div>
+      <div class="bar"><label class="btn"><input type="file" id="f-shot" accept="image/*" multiple hidden>📷 Add screenshot</label><span class="note">Screenshots stay on this iPad only.</span></div>
+      <div class="shots" id="f-shots"></div>
+    </div>
+    <div class="bar"><button class="btn primary" id="save" type="button">Save this week</button><button class="btn" id="cancel" type="button" hidden>Cancel edit</button><p class="status" id="status"></p></div>
+  </section>
+
+  <section aria-labelledby="h-log" style="display:grid;gap:10px">
+    <div class="bar" style="justify-content:space-between"><h2 id="h-log" style="font:400 30px/1 var(--serif);margin:0">Past weeks</h2>
+      <div class="bar noprint" style="margin:0"><button class="btn small" id="csv" type="button">Export list (CSV)</button><button class="btn small" id="print" type="button">Print or save as PDF</button><button class="btn small" id="backup" type="button">Back up</button><label class="btn small"><input type="file" id="restore" accept=".json,application/json" hidden>Restore</label></div></div>
+    <ul class="log" id="log"></ul>
+  </section>
+  <p class="note noprint">🔒 Everything here is kept on this iPad only, not in the app’s code. Tap <b>Back up</b> now and then and save the file somewhere safe, such as Files or Google Drive, so the log isn’t lost if the iPad is.</p>
+</div>
+<dialog id="viewer"><img alt="Fridge screenshot"><div class="bar" style="padding:8px 12px;margin:0"><button class="btn small" type="button" onclick="this.closest('dialog').close()">Close</button></div></dialog>
+<nav class="appnav" aria-label="App sections">
+  <a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg>Routine videos</a>
+  <a href="invoice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg>Invoices</a>
+  <a href="stock.html" aria-current="page" style="background:var(--chip);color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>Stock</a>
+  <a href="notes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M12 9v6"/></svg>Clinical notes</a>
+<a href="forms.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v-1h6v1M8.5 11l2 2 4-4M9 17h6"/></svg>Forms</a>
+<a href="policies.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Policies</a>
+</nav>
+<script>
+/* KL fridge log: one entry per week, kept in IndexedDB on this iPad only. */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x};
+const fromIso=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const nice=s=>{const d=fromIso(s);const e=addDays(d,6);const o={day:'numeric',month:'short'};return d.toLocaleDateString('en-IE',o)+' to '+e.toLocaleDateString('en-IE',{...o,year:'numeric'})};
+const num=v=>{const t=String(v||'').replace(',','.').trim();if(!t)return null;const n=Number(t);return isFinite(n)?n:null};
+
+let dbP=null;
+function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{const r=indexedDB.open('kl-fridge',1);r.onupgradeneeded=()=>r.result.createObjectStore('weeks',{keyPath:'week'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbP}
+async function tx(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('weeks',mode);const st=t.objectStore('weeks');const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+const all=async()=>((await tx('readonly',s=>s.getAll()))||[]).sort((a,b)=>b.week.localeCompare(a.week));
+
+let W=[];let shots=[];let editing=null;
+function status(t){$('status').textContent=t||''}
+function syncOk(){const mn=num($('f-min').value),mx=num($('f-max').value);if(mn!=null&&mx!=null){$('f-ok').checked=mn>=2&&mx<=8}showNote()}
+function showNote(){$('note-row').hidden=$('f-ok').checked&&!$('f-note').value.trim()}
+function renderShots(){const h=$('f-shots');h.innerHTML='';shots.forEach((src,i)=>{const f=document.createElement('figure');f.innerHTML=`<img alt="Screenshot ${i+1}"><button type="button" aria-label="Remove screenshot ${i+1}">✕</button>`;f.querySelector('img').src=src;f.querySelector('button').onclick=()=>{shots.splice(i,1);renderShots()};h.appendChild(f)})}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.85))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('bad image'))};im.src=u})}
+$('f-shot').onchange=async e=>{for(const f of e.target.files){try{shots.push(await shrink(f))}catch(err){status('That picture couldn’t be read.')}}e.target.value='';renderShots()};
+['f-min','f-max'].forEach(id=>$(id).addEventListener('input',syncOk));$('f-ok').onchange=showNote;$('f-note').oninput=showNote;
+try{$('f-init').value=localStorage.getItem('kl-fridge-init')||''}catch(e){}
+
+function resetForm(){editing=null;shots=[];$('f-week').value=iso(monday(new Date()));['f-min','f-max','f-avg','f-note'].forEach(id=>$(id).value='');$('f-ok').checked=false;renderShots();showNote();$('cancel').hidden=true;$('save').textContent='Save this week';$('h-add').textContent='Add this week'}
+function loadForm(w){editing=w.week;shots=(w.shots||[]).slice();$('f-week').value=w.week;$('f-min').value=w.min??'';$('f-max').value=w.max??'';$('f-avg').value=w.avg??'';$('f-ok').checked=!!w.ok;$('f-note').value=w.note||'';$('f-init').value=w.init||'';renderShots();showNote();$('cancel').hidden=false;$('save').textContent='Save changes';$('h-add').textContent='Edit week';scrollTo({top:0,behavior:'smooth'})}
+$('cancel').onclick=resetForm;
+$('save').onclick=async()=>{const wk=$('f-week').value;if(!wk){status('Pick the week first.');return}
+  const week=iso(monday(fromIso(wk)));const mn=num($('f-min').value),mx=num($('f-max').value),av=num($('f-avg').value);
+  if(mn==null||mx==null){status('Add the lowest and highest temperature.');return}
+  const init=$('f-init').value.trim().toUpperCase();if(!init){status('Add your initials.');return}
+  const ok=$('f-ok').checked,note=$('f-note').value.trim();
+  if(!ok&&!note){status('Something was outside 2°C to 8°C, so add a note about what happened and what you did.');$('note-row').hidden=false;$('f-note').focus();return}
+  if(ok&&(mn<2||mx>8)&&!confirm('The numbers go outside 2°C to 8°C. Save as within range anyway?'))return;
+  if(!shots.length&&!confirm('No screenshot added. Save without one?'))return;
+  if(editing&&editing!==week)await tx('readwrite',s=>s.delete(editing));
+  else if(!editing&&W.some(x=>x.week===week)&&!confirm('There’s already an entry for this week. Replace it?'))return;
+  await tx('readwrite',s=>s.put({week,min:mn,max:mx,avg:av,ok,note,init,shots,saved:new Date().toISOString()}));
+  try{localStorage.setItem('kl-fridge-init',init)}catch(e){}
+  resetForm();status('Saved.');await refresh()};
+
+function missing(){if(!W.length)return [];const have=new Set(W.map(w=>w.week));const out=[];const first=fromIso(W[W.length-1].week);const last=monday(new Date());
+  for(let d=new Date(first);d<last;d=addDays(d,7)){const k=iso(d);if(!have.has(k))out.push(k)}return out}
+function renderDue(){const cur=iso(monday(new Date()));const last=iso(addDays(monday(new Date()),-7));const have=new Set(W.map(w=>w.week));const miss=missing();const el=$('due');
+  let t;if(!W.length)t='No weeks logged yet. Add this week’s screenshot to start the log.';
+  else if(!have.has(last)&&!have.has(cur))t='⚠️ Last week ('+nice(last)+') isn’t logged yet.';
+  else if(!have.has(cur))t='This week ('+nice(cur)+') is due. Add it at the end of the week.';
+  else t='✓ This week is logged.';
+  const gaps=miss.filter(k=>k!==last);if(gaps.length)t+=' Missing: '+gaps.map(nice).join('; ')+'.';
+  el.textContent=t;el.classList.toggle('ok',t.startsWith('✓')&&!gaps.length)}
+function renderLog(){const h=$('log');h.innerHTML='';
+  if(!W.length){h.innerHTML='<li class="note">Nothing logged yet.</li>';return}
+  const items=[...W.map(w=>({k:w.week,w})),...missing().map(k=>({k,miss:true}))].sort((a,b)=>b.k.localeCompare(a.k));
+  for(const it of items){const li=document.createElement('li');
+    if(it.miss){li.innerHTML=`<div class="top"><span class="wk">${esc(nice(it.k))}</span><span class="miss">Not logged</span></div>`;h.appendChild(li);continue}
+    const w=it.w;const f=v=>v==null?'–':Number(v).toFixed(1)+'°C';
+    li.innerHTML=`<div class="top"><span class="wk">${esc(nice(w.week))}</span><span class="pill ${w.ok?'done':'bad'}">${w.ok?'Within 2–8°C':'Outside 2–8°C'}</span></div>
+      <div class="nums">Lowest ${f(w.min)} · Highest ${f(w.max)} · Average ${f(w.avg)} · Checked by ${esc(w.init||'–')}</div>
+      ${w.note?`<div>${esc(w.note)}</div>`:''}
+      ${(w.shots||[]).length?`<div class="shots">${w.shots.map((s,i)=>`<img alt="Screenshot ${i+1}" data-i="${i}">`).join('')}</div>`:''}
+      <div class="bar noprint" style="margin:0"><button class="btn small" data-a="edit" type="button">Edit</button><button class="btn small danger" data-a="del" type="button">Delete</button></div>`;
+    li.querySelectorAll('img[data-i]').forEach(im=>{im.src=w.shots[+im.dataset.i];im.onclick=()=>{const d=$('viewer');d.querySelector('img').src=im.src;d.showModal()}});
+    li.querySelector('[data-a="edit"]').onclick=()=>loadForm(w);
+    let armed=0;li.querySelector('[data-a="del"]').onclick=async e=>{const b=e.target;if(!armed){b.textContent='Tap again to delete';armed=setTimeout(()=>{armed=0;b.textContent='Delete'},4000);return}clearTimeout(armed);await tx('readwrite',s=>s.delete(w.week));await refresh()};
+    h.appendChild(li)}}
+async function refresh(){W=await all();renderDue();renderLog()}
+
+async function give(blob,name){const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+const stamp=()=>iso(new Date());
+$('csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['Week starting','Week ending','Lowest °C','Highest °C','Average °C','Within 2–8°C','Note','Checked by','Screenshots','Saved']];
+  for(const w of [...W].reverse())rows.push([w.week,iso(addDays(fromIso(w.week),6)),w.min,w.max,w.avg??'',w.ok?'Yes':'No',w.note||'',w.init||'',(w.shots||[]).length,w.saved||'']);
+  for(const k of missing())rows.push([k,iso(addDays(fromIso(k),6)),'','','','Not logged','','','','']);
+  give(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),'KL-fridge-log-'+stamp()+'.csv')};
+$('print').onclick=()=>window.print();
+$('backup').onclick=()=>give(new Blob([JSON.stringify({app:'kl-fridge-log',v:1,made:new Date().toISOString(),weeks:W})],{type:'application/json'}),'KL-fridge-log-backup-'+stamp()+'.json');
+$('restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.app!=='kl-fridge-log'||!Array.isArray(d.weeks))throw 0;
+    await tx('readwrite',s=>{let r;for(const w of d.weeks)if(w&&/^\d{4}-\d{2}-\d{2}$/.test(w.week))r=s.put(w);return r});status('Restored '+d.weeks.length+' weeks.');await refresh()}
+  catch(err){status('That isn’t a fridge log backup file.')}};
+
+resetForm();refresh().catch(()=>{$('due').textContent='The fridge log couldn’t open its storage on this device.'});
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}</script>
+</body></html>

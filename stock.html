@@ -96,6 +96,9 @@ h3{font:400 22px/1.1 var(--serif);margin:18px 0 8px}
     <a class="folder" href="requisition.html" style="text-decoration:none;color:inherit">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>
       <span><b>Stock requisition</b><small>Signed practitioner order for a pharmacy, e.g. adrenaline for the emergency kit. Not for a named patient.</small></span></a>
+    <a class="folder" href="fridge.html" style="text-decoration:none;color:inherit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9h12M9 5.5v1.5M9 12v3"/></svg>
+      <span><b>Fridge log</b><small>Weekly Inkbird screenshot, lowest, highest and average temperature. <span id="fridge-due" class="pill" hidden>Due</span></small></span></a>
   </main>
 </div>
 <nav class="appnav" aria-label="App sections">
@@ -106,5 +109,9 @@ h3{font:400 22px/1.1 var(--serif);margin:18px 0 8px}
 <a href="forms.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v-1h6v1M8.5 11l2 2 4-4M9 17h6"/></svg>Forms</a>
 <a href="policies.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Policies</a>
 </nav>
+<script>/* show "Due" on the Fridge log card when last week isn't logged */
+(function(){try{const r=indexedDB.open('kl-fridge',1);r.onupgradeneeded=()=>r.result.createObjectStore('weeks',{keyPath:'week'});r.onsuccess=()=>{const g=r.result.transaction('weeks').objectStore('weeks').getAllKeys();g.onsuccess=()=>{
+  const d=new Date();const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)-7);const k=new Date(m.getTime()-m.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const keys=g.result||[];const due=!keys.some(x=>x>=k);const el=document.getElementById('fridge-due');if(el){el.hidden=!due;el.textContent=keys.length?'Last week due':'Start the log'}}}}catch(e){}})();</script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}</script>
 </body></html>
