@@ -106,7 +106,7 @@ textarea{resize:vertical;min-height:90px;font:400 16px/1.45 var(--sans)}
 .sg .c{display:flex;flex-direction:column}
 .sg .v{min-height:56px;display:flex;align-items:flex-end;font-size:14.5px;padding-bottom:3px;border-bottom:1px solid #00167A}
 .sg .l{font-size:11.5px;color:#3A4A9A;margin-top:4px}
-</style></head><body>
+</style><script src="dictate.js"></script></head><body>
 <div class="wrap">
 <header>
   <div><div class="eyebrow">Kora Lawler Aesthetics · clinic only · <span>version 23</span></div>
@@ -331,15 +331,15 @@ function evaluate(){if(!C())return;const f=flags();const el=$('suggest');
   el.textContent=msg;el.classList.toggle('bad',bad)}
 
 /* ---------- dictation for notes ---------- */
-(function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false,base='';const ta=$('f-notes'),mic=$('mic'),hint=$('mic-hint');
+(function(){let rec=null,on=false,base='';const ta=$('f-notes'),mic=$('mic'),hint=$('mic-hint');
   const stop=()=>{on=false;mic.setAttribute('aria-pressed','false');mic.textContent='🎤 Dictate';try{rec&&rec.stop()}catch(e){}};
-  mic.onclick=()=>{if(on){stop();return}if(!SR){ta.focus();hint.textContent='Tap the microphone on the iPad keyboard and speak.';return}
+  mic.onclick=()=>{if(on){stop();return}const SR=KLDictate.SR;if(!SR){KLDictate.keyboard(ta,hint);return}
     rec=new SR();rec.lang='en-IE';rec.continuous=true;rec.interimResults=true;base=ta.value&&!/\s$/.test(ta.value)?ta.value+' ':ta.value;
     rec.onresult=e=>{let fin='',mid='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else mid+=t}
       if(fin.trim()){let x=fin.trim().replace(/^./,c=>c.toUpperCase());if(!/[.!?]$/.test(x))x+='.';base+=x+' '}ta.value=base+mid;S.notes=ta.value;save()};
-    rec.onerror=e=>{stop();hint.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone isn’t allowed here. Use the microphone on the iPad keyboard.':'Dictation stopped. Tap Dictate to carry on.'};
+    rec.onerror=e=>{stop();if(KLDictate.denied(e.error)){KLDictate.block();KLDictate.keyboard(ta,hint,'Dictate can’t use the mic here, so use the keyboard instead.')}else if(e.error!=='aborted')hint.textContent='Dictation stopped. Tap Dictate to carry on.'};
     rec.onend=()=>{if(on){try{rec.start()}catch(e){stop()}}};
-    try{rec.start();on=true;mic.setAttribute('aria-pressed','true');mic.textContent='■ Stop';hint.textContent='Listening…'}catch(e){ta.focus()}}})();
+    try{rec.start();on=true;mic.setAttribute('aria-pressed','true');mic.textContent='■ Stop';hint.textContent='Listening…'}catch(e){KLDictate.block();KLDictate.keyboard(ta,hint)}}})();
 
 /* ---------- PDF ---------- */
 function me(){let m={name:'Dr Jodie',role:'Founder & Medical Director',imc:'IMC 426937',keep:true,sig:null};try{const x=JSON.parse(localStorage.getItem('kl-notes-me')||'null');if(x)m=Object.assign(m,x)}catch(e){}return m}

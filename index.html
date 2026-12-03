@@ -112,11 +112,11 @@ tr.win td{font-weight:700}
 #printout .rules{margin-top:6mm;background:#FFFBF2;border:1px solid #E6DFCC;border-radius:3mm;padding:4mm 5mm}
 #printout .rules ul{margin:2mm 0 0;padding-left:5mm;font:400 10pt/1.5 Inter,Arial,sans-serif}
 #printout .foot{margin-top:6mm;font:400 8.5pt/1.4 Inter,Arial,sans-serif;color:#5A6187;border-top:1px solid #E6DFCC;padding-top:3mm}
-</style></head><body>
+</style><script src="dictate.js"></script><script src="howto.js"></script></head><body>
 
 <div class="wrap">
 <header class="top">
-  <div><div class="eyebrow">Kora Lawler Aesthetics · after every skin consultation · <span id="app-version">version 24</span></div>
+  <div><div class="eyebrow">Kora Lawler Aesthetics · after every skin consultation · <span id="app-version">version 25</span></div>
   <h1>Routine Video <em>Maker</em></h1></div>
 </header>
 
@@ -153,6 +153,9 @@ tr.win td{font-weight:700}
         <div class="tools"><button class="btn small" id="add-am">+ Morning step</button><button class="btn small" id="add-pm">+ Evening step</button><button class="btn small" id="new-routine">Start new routine</button></div></div>
       <p class="hint" style="margin:6px 0 14px">Got a list or a photo of the products? Tap “Fill from photo” and the steps fill in for you to check. Or tap the photo box to pick a product. Pick a product name from the list and the photo, short name and how-to fill in for you. Keep it to 6 to 8 steps.</p>
       <div class="steps" id="steps"></div>
+      <details class="howto-lines" style="margin-top:14px"><summary style="cursor:pointer;font:600 14px var(--sans)">Standard how-to lines</summary>
+        <p class="hint" style="margin:8px 0">The app picks the right line from the product name and fills it in for you. A line you type in a step is never overwritten. Change a standard line here and it’s kept on this iPad. Leave a box empty to go back to the original.</p>
+        <div id="howto-list" style="display:grid;gap:10px"></div></details>
     </div>
 
     <div class="card">
@@ -498,7 +501,13 @@ function shortOf(name){const w=String(name||'').split(' ');return w.length>3?w.s
 const stepsEl=$('#steps');
 function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function renderSteps(){stepsEl.innerHTML='';
+// fill the standard how-to line from the product type, unless the line has been written or changed by hand
+function autoHow(s){if(!window.KLHowTo||s.kind==='rx'||!(s.product||'').trim())return false;const t=KLHowTo.typeOf(s.product,s.title);if(!t)return false;
+  const line=KLHowTo.line(t);if(!line||(s.how||'').trim()===line||!KLHowTo.isAuto(s.how))return false;s.how=line;return true}
+function howTypeOptions(s){if(!window.KLHowTo)return '';const t=KLHowTo.typeOf(s.product,s.title);
+  const lab=t?(KLHowTo.types.find(x=>x.key===t)||{}).label:'';
+  return `<option value="">${lab?'Looks like: '+esc(lab)+'. Pick a line to use it…':'Pick a standard line…'}</option>`+KLHowTo.types.map(x=>`<option value="${x.key}">${esc(x.label)}</option>`).join('')}
+function renderSteps(){stepsEl.innerHTML='';let filled=false;for(const s of plan.steps)if(autoHow(s))filled=true;if(filled)setTimeout(()=>changed(false),0);
   const order=[...plan.steps.keys()].sort((a,b)=>(plan.steps[a].time===plan.steps[b].time?a-b:plan.steps[a].time==='am'?-1:1));
   let n={am:0,pm:0};
   for(const i of order){const s=plan.steps[i];n[s.time]++;
@@ -520,6 +529,7 @@ function renderSteps(){stepsEl.innerHTML='';
         ${s.kind==='swap'?`<div class="row"><label class="f">Instead of (what they use now)<input data-k="now" value="${esc(s.now||'')}" placeholder="e.g. Foaming face wash"></label>
           <label class="f">Short name for the recap<input data-k="short" value="${esc(s.short||'')}"></label></div>`:`<div class="row"><label class="f">Short name for the recap<input data-k="short" value="${esc(s.short||'')}"></label></div>`}
         <label class="f">How to use it (one line)<textarea data-k="how" rows="2">${esc(s.how)}</textarea></label>
+        ${s.kind==='rx'?'':`<div class="row"><label class="f">Standard line<select data-howtype aria-label="Pick a standard how-to line">${howTypeOptions(s)}</select></label></div>`}
         ${s.kind==='rx'?'<p class="warn">Keep prescription medicines unnamed here, so the video stays Medical Council safe if it’s ever forwarded. Directions go in the written plan.</p>':''}
       </div></div>`);
     node.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,k=b.dataset.kind;
@@ -528,6 +538,8 @@ function renderSteps(){stepsEl.innerHTML='';
       else if(a==='del'){plan.steps.splice(i,1);changed(true)}
       else if(a==='up'||a==='down'){const same=order.filter(j=>plan.steps[j].time===s.time);const p=same.indexOf(i);const q=a==='up'?same[p-1]:same[p+1];if(q!=null){[plan.steps[i],plan.steps[q]]=[plan.steps[q],plan.steps[i]];changed(true)}}
       else if(a==='photo'){openPicker((img,card)=>{s.img=img;const p=img?allProducts().find(x=>x.id===img):null;if(card){s.product=card.product;s.short=card.short;if(card.how)s.how=card.how;if(card.title)s.title=card.title;if(s.kind==='rx')s.kind='new'}else if(p&&!/^My product \d+$/.test(p.name)){s.product=p.name;s.short=p.short;if(p.how)s.how=p.how;const st=p.step||(window.KLFill&&KLFill.guessStep(p.name));if(st)s.title=st;if(s.kind==='rx')s.kind='new'}changed(true)},s)}});
+    const ht=node.querySelector('[data-howtype]');if(ht)ht.addEventListener('change',()=>{if(!ht.value)return;s.how=KLHowTo.line(ht.value);node.querySelector('[data-k="how"]').value=s.how;ht.value='';changed(false)});
+    node.querySelectorAll('[data-k="product"],[data-k="title"]').forEach(inp=>inp.addEventListener('change',()=>{if(autoHow(s))changed(true)}));
     node.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;s[k]=e.target.value;
       if(k==='product'){const p=findProduct(s.product);if(p){if(p.id)s.img=p.id;s.short=p.short;if(p.how)s.how=p.how;if(p.step)s.title=p.step;changed(true);return}}
       changed(false)});
@@ -559,6 +571,11 @@ function printRoutine(){const o=ordered();let box=$('#printout');if(!box){box=do
   setTimeout(()=>window.print(),60)}
 function changed(full){saveDraft();plan.tips=(plan.tips||[]).slice(0,3);const p={...plan,tips:plan.tips.filter(x=>x&&x.trim())};
   if(full)renderSteps();renderMsg();R=KLRoutine.makeRenderer(ctx,{...ordered(),tips:p.tips},IMG,style);$('#scrub').max=R.total.toFixed(2);if(!playing&&!recording){if(T>R.total)T=R.total-0.5;draw()}}
+function renderHowtoLines(){const host=$('#howto-list');if(!host||!window.KLHowTo)return;host.innerHTML='';
+  for(const t of KLHowTo.types){const n=el(`<label class="f">${esc(t.label)}<textarea rows="2"></textarea></label>`);const ta=n.querySelector('textarea');ta.value=KLHowTo.line(t.key);
+    ta.addEventListener('change',()=>{const old=KLHowTo.line(t.key);KLHowTo.set(t.key,ta.value);const nw=KLHowTo.line(t.key);if(!ta.value.trim())ta.value=nw;
+      let hit=false;for(const s of plan.steps)if(s.kind!=='rx'&&(s.how||'').trim()===old&&KLHowTo.typeOf(s.product,s.title)===t.key){s.how=nw;hit=true}if(hit)changed(true)});host.appendChild(n)}}
+renderHowtoLines();
 // ---------- picker ----------
 let pickCb=null;const dlg=$('#picker');
 function renderLib(){const l=$('#lib');l.innerHTML='';
@@ -679,16 +696,16 @@ $('#copy').onclick=async()=>{const t=$('#msg').textContent;try{await navigator.c
 // ---------- advice + dictation ----------
 (function(){const ta=$('#advice'),mic=$('#mic'),hint=$('#mic-hint');ta.addEventListener('input',()=>{plan.advice=ta.value;changed(false)});
   $('#advice-clear').onclick=()=>{ta.value='';plan.advice='';changed(false)};
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false,base='';
+  let rec=null,on=false,base='';
   const stop=()=>{on=false;mic.setAttribute('aria-pressed','false');mic.textContent='🎤 Dictate';try{rec&&rec.stop()}catch(e){}};
   mic.onclick=()=>{if(on){stop();hint.textContent='Stopped. Tap Dictate to add more.';return}
-    if(!SR){ta.focus();hint.textContent='Tap the microphone on the iPad keyboard and speak. Your words go straight into the box.';return}
+    const SR=KLDictate.SR;if(!SR){KLDictate.keyboard(ta,hint);return}
     rec=new SR();rec.lang='en-IE';rec.continuous=true;rec.interimResults=true;base=ta.value&&!/\s$/.test(ta.value)?ta.value+' ':ta.value;
     rec.onresult=e=>{let fin='',mid='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else mid+=t}
       if(fin){base+=fin.trim().replace(/^./,c=>c.toUpperCase())+(/[.!?]$/.test(fin.trim())?' ':'. ')}ta.value=base+mid;plan.advice=ta.value;changed(false)};
-    rec.onerror=e=>{stop();hint.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone isn’t allowed here. Tap the microphone on the iPad keyboard instead.':'Dictation stopped. Tap Dictate to carry on, or use the microphone on the keyboard.'};
+    rec.onerror=e=>{stop();if(KLDictate.denied(e.error)){KLDictate.block();KLDictate.keyboard(ta,hint,'Dictate can’t use the mic here, so use the keyboard instead.')}else if(e.error!=='aborted')hint.textContent='Dictation stopped. Tap Dictate to carry on, or use the microphone on the keyboard.'};
     rec.onend=()=>{if(on){try{rec.start()}catch(e){stop()}}};
-    try{rec.start();on=true;mic.setAttribute('aria-pressed','true');mic.textContent='■ Stop';hint.textContent='Listening… speak your advice, then tap Stop. Check the words after.'}catch(e){ta.focus();hint.textContent='Tap the microphone on the iPad keyboard and speak.'}};})();
+    try{rec.start();on=true;mic.setAttribute('aria-pressed','true');mic.textContent='■ Stop';hint.textContent='Listening… speak your advice, then tap Stop. Check the words after.'}catch(e){KLDictate.block();KLDictate.keyboard(ta,hint)}};})();
 async function addLibImage(name,short,how,data,step){const id='u'+Date.now()+Math.floor(Math.random()*1000);LIB=LIB.filter(x=>x.name.toLowerCase()!==name.toLowerCase());
   IMG[id]=await toImg(data);LIB.push({id,name,short:short||shortOf(name),how:how||'',step:step||'',data});saveLib();renderLists();return id}
 window.KL_ROUTINE_API={getPlan:()=>plan,products:allProducts,changed,status,addLib:async(n,sh,h,d)=>{const im=await toImg(d);if(!im)return null;

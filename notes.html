@@ -35,6 +35,7 @@ label.f input,label.f select,textarea{background:var(--field);border:1px solid v
 textarea{resize:vertical;min-height:96px;line-height:1.45;font:400 16px/1.45 var(--sans)}
 textarea.big{min-height:180px}
 .tick{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--chip)}
+.fitz{display:grid;gap:8px;margin-bottom:12px}.fitz>b{font:600 13px var(--sans);color:var(--muted)}.fitz .btn{justify-self:start}
 .tick input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--navy)}
 .btn{border:1.5px solid var(--accent);background:transparent;color:var(--ink);padding:10px 16px;border-radius:999px;font:600 14px var(--sans);cursor:pointer}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
@@ -98,10 +99,10 @@ textarea.big{min-height:180px}
 .sg .v{min-height:62px;display:flex;align-items:flex-end;font-size:15px;padding-bottom:3px;border-bottom:1px solid #00167A}
 .sg .v img{display:block}
 .sg .l{font-size:12px;color:#3A4A9A;margin-top:4px}
-</style></head><body>
+</style><script src="dictate.js"></script></head><body>
 <div class="wrap">
 <header>
-  <div><div class="eyebrow">Kora Lawler Aesthetics · clinic only · <span>version 23</span></div>
+  <div><div class="eyebrow">Kora Lawler Aesthetics · clinic only · <span>version 25</span></div>
   <h1>Clinical <em>notes</em></h1></div>
   <button class="btn" id="new-note" type="button">Start new note</button>
 </header>
@@ -129,6 +130,7 @@ textarea.big{min-height:180px}
     <li>Headings: <b>Treatment decision</b> · <b>Procedure</b> (or “Procedure: Restylane skin boosters”) · <b>Aftercare</b> · <b>Skin consultation</b> · <b>Skincare routine</b> · <b>Paid partnership</b> · <b>Plan and next visit</b></li>
     <li>Fields: <b>“Product: …”</b> · <b>“Areas treated: …”</b> · <b>“Next appointment: …”</b></li>
     <li>Say <b>“next point”</b> to start a new bullet.</li>
+    <li>Typed or pasted notes sort too, with or without ** and colons. These go into <b>Skin consultation</b> as labels: Presenting concerns · Medical history · Current medication · Allergies · Cosmetic history · Dermatological history · Sun exposure · Current routine · Examination · Suitability. <b>Discussion and options</b> → Treatment decision · <b>Skincare advice</b> → Skincare routine · <b>Admin</b> → Plan and next visit.</li>
   </ul>
   <textarea id="all" class="big" placeholder="Your words appear here. If the Dictate button won’t listen, tap here and use the microphone on the iPad keyboard, then tap Sort into sections."></textarea>
   <div class="actions"><button class="btn" id="sort" type="button">Sort into sections</button><button class="btn small" id="undo-sort" type="button" hidden>Undo sort</button><p class="status" id="mic-hint"></p></div>
@@ -208,11 +210,18 @@ const HEADINGS={
   routine:['skincare routine','skin care routine','routine','skin routine'],
   content:['content','paid partnership','content and paid partnership','partnership','content and partnership','content or paid partnership'],
   plan:['plan','plan and next visit','next visit','planned visit','plan and next steps','follow up','follow-up','planned and next visit']};
+// headings from a typed or pasted note: they go into a section and print as a plain label line ("Medical history:")
+const FITZ=[['I','Always burns, never tans. Very fair skin.'],['II','Usually burns, tans with difficulty. Fair skin.'],['III','Sometimes burns, tans gradually. Light to medium skin.'],['IV','Rarely burns, tans easily. Olive or light brown skin.'],['V','Very rarely burns, tans very easily. Brown skin.'],['VI','Never burns. Deeply pigmented dark brown to black skin.']];
+const SUBHEADINGS={
+  consult:['presenting concerns','presenting concern','presenting complaint','concerns','medical history','past medical history','current medication','current medications','medication','medications','allergies','allergy','cosmetic history','aesthetic history','dermatological history','skin history','sun exposure','current routine','current skincare routine','examination','skin examination','assessment','skin assessment','suitability','fitzpatrick skin type','skin type'],
+  decision:['discussion and options','discussion','options','options discussed'],
+  routine:['skincare advice','skin care advice','advice'],
+  plan:['admin','administration']};
 const LONG_HEADINGS={};for(const [k,a] of Object.entries(HEADINGS))LONG_HEADINGS[k]=a.filter(h=>h.includes(' ')&&!['the procedure','follow up','next visit','planned visit'].includes(h));
 
 /* ---------- state ---------- */
 const BLANK=()=>({entry:'',patient:'',date:today(),time:'',delay:'',consent:false,videoSent:false,photoConsent:false,
-  procName:'',product:'',areas:'',next:'',contentOn:false,all:'',s:{},photos:[],sig:null,updated:Date.now()});
+  procName:'',product:'',areas:'',next:'',fitz:'',contentOn:false,all:'',s:{},photos:[],sig:null,updated:Date.now()});
 let N=BLANK();
 let ME={name:'Dr Jodie',role:'Founder & Medical Director',imc:'IMC 426937',keep:true,sig:null};
 try{const m=JSON.parse(localStorage.getItem('kl-notes-me')||'null');if(m)ME=Object.assign(ME,m)}catch(e){}
@@ -233,6 +242,7 @@ function sectionCard(sec){
   if(sec.k==='procedure')extra=`<div class="row"><label class="f">Procedure name (goes in the heading)<input data-f="procName" placeholder="e.g. Restylane Skinboosters"></label>
     <label class="f">Product name<input data-f="product" placeholder="Product used"></label>
     <label class="f">Areas treated (optional)<input data-f="areas" placeholder="e.g. both cheeks"></label></div>`;
+  if(sec.k==='consult')extra=`<div class="fitz" role="radiogroup" aria-label="Fitzpatrick skin type"><b>Fitzpatrick skin type</b>${FITZ.map(f=>`<label class="tick"><input type="radio" name="fitz" value="${f[0]}"><span><b>Type ${f[0]}</b> · ${esc(f[1])}</span></label>`).join('')}<button class="btn small" type="button" data-fitz-clear>Clear</button></div>`;
   if(sec.k==='routine')extra=`<label class="tick"><input type="checkbox" data-t="videoSent"><span>Personalised skincare routine video sent to patient</span></label>`;
   if(sec.k==='plan')extra=`<label class="f">Next appointment (navy box on the PDF)<input data-f="next" placeholder="e.g. SkinPen microneedling, 8 December 2026 at 11 a.m."></label>`;
   const opt=sec.optional?`<button class="btn small" type="button" data-toggle>${N.contentOn?'Remove section':'Add this section'}</button>`:'';
@@ -246,6 +256,8 @@ function renderSections(){const host=$('sections');host.innerHTML='';
     el.querySelectorAll('[data-f]').forEach(i=>{i.value=N[i.dataset.f]||'';i.addEventListener('input',()=>{N[i.dataset.f]=i.value;save()})});
     el.querySelectorAll('[data-t]').forEach(i=>{i.checked=!!N[i.dataset.t];i.addEventListener('change',()=>{N[i.dataset.t]=i.checked;save()})});
     el.querySelector('textarea').addEventListener('input',e=>{N.s[sec.k]=e.target.value;save()});
+    el.querySelectorAll('input[name="fitz"]').forEach(i=>{i.checked=N.fitz===i.value;i.addEventListener('change',()=>{if(i.checked){N.fitz=i.value;save()}})});
+    const fc=el.querySelector('[data-fitz-clear]');if(fc)fc.onclick=()=>{N.fitz='';el.querySelectorAll('input[name="fitz"]').forEach(i=>i.checked=false);save()};
     const mb=el.querySelector('[data-mic]');mb.onclick=()=>dictate(el.querySelector('textarea'),mb,v=>{N.s[sec.k]=v;save()});
     if(sec.optional){const b=el.querySelector('[data-toggle]');const body=el.querySelector('[data-body]');
       const apply=()=>{body.hidden=!N.contentOn;mb.hidden=!N.contentOn;el.classList.toggle('off',!N.contentOn);b.textContent=N.contentOn?'Remove section':'Add this section'};
@@ -273,29 +285,32 @@ $('t-photo').onchange=e=>{N.photoConsent=e.target.checked;save()};
 $('all').oninput=e=>{N.all=e.target.value;save()};
 
 /* ---------- dictation (iPad Safari speech recognition, keyboard microphone as fallback) ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,recOn=false,recBtn=null,recDone=null;
+let rec=null,recOn=false,recBtn=null,recDone=null;
 function stopRec(){recOn=false;if(recBtn){recBtn.setAttribute('aria-pressed','false');recBtn.textContent='🎤 Dictate'}try{rec&&rec.stop()}catch(e){}const d=recDone;recBtn=null;recDone=null;if(d)d()}
 function dictate(ta,btn,onText,onStop){
   const hint=$('mic-hint');
   if(recOn){const same=recBtn===btn;stopRec();if(same)return}
-  if(!SR){ta.focus();hint.textContent='Tap the microphone on the iPad keyboard and speak.';return}
+  const SR=KLDictate.SR;if(!SR){KLDictate.keyboard(ta,hint,'',ta.id==='all'?'Then tap Sort into sections.':'');return}
   rec=new SR();rec.lang='en-IE';rec.continuous=true;rec.interimResults=true;
   let base=ta.value&&!/\s$/.test(ta.value)?ta.value+(ta.dataset.s?'\n':' '):ta.value;
   rec.onresult=e=>{let fin='',mid='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else mid+=t}
     if(fin){let f=fin.trim();if(f){f=f.replace(/^./,c=>c.toUpperCase());if(!/[.!?:]$/.test(f))f+='.';base+=f+(ta.dataset.s?'\n':' ')}}
     ta.value=base+mid;onText(ta.value)};
-  rec.onerror=e=>{const msg=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone isn’t allowed here. Tap in the box and use the microphone on the iPad keyboard instead.':'Dictation stopped. Tap Dictate to carry on.';stopRec();hint.textContent=msg};
+  rec.onerror=e=>{const denied=KLDictate.denied(e.error);if(denied)recDone=null;stopRec();if(denied){KLDictate.block();KLDictate.keyboard(ta,hint,'Dictate can’t use the mic here, so use the keyboard instead.')}else if(e.error!=='aborted')hint.textContent='Dictation stopped. Tap Dictate to carry on.'};
   rec.onend=()=>{if(recOn){try{rec.start()}catch(e){stopRec()}}};
   try{rec.start();recOn=true;recBtn=btn;recDone=onStop||null;btn.setAttribute('aria-pressed','true');btn.textContent='■ Stop';hint.textContent='Listening… tap Stop when you’re finished.'}
-  catch(e){ta.focus();hint.textContent='Tap the microphone on the iPad keyboard and speak.'}}
+  catch(e){KLDictate.block();KLDictate.keyboard(ta,hint,'',ta.id==='all'?'Then tap Sort into sections.':'')}}
 $('mic-all').onclick=()=>dictate($('all'),$('mic-all'),v=>{N.all=v;save()},()=>{if($('all').value.trim())sortAll()});
 
 /* ---------- sort dictated text into sections ---------- */
 let undo=null;
+const unmark=s=>s.replace(/\*\*|__|`/g,'').replace(/^\s*#{1,6}\s+/,'').replace(/^\s*(?:[-•–]|\d+[.)])\s+/,'').trim();
 const clean=s=>s.toLowerCase().replace(/^(heading|section|new section)\s+/,'').replace(/[.:;,!?\s]+$/,'').replace(/\s+/g,' ').trim();
 function headingOf(s){const c=clean(s);for(const [k,a] of Object.entries(HEADINGS))if(a.includes(c))return{k,rest:''};
-  const m=s.match(/^\s*([A-Za-z\- ]{3,40}?)\s*(?::|\bcolon\b|\s-\s)\s*(.+)$/i);
-  if(m){const h=clean(m[1]);for(const [k,a] of Object.entries(HEADINGS))if(a.includes(h)&&(h.includes(' ')||k==='procedure'))return{k,rest:m[2].trim(),named:true}}
+  for(const [k,a] of Object.entries(SUBHEADINGS))if(a.includes(c))return{k,rest:'',label:c};
+  const m=s.match(/^\s*([A-Za-z\- ]{3,40}?)\s*(:|\bcolon\b|\s-\s)\s*(.+)$/i);
+  if(m){const h=clean(m[1]),typed=m[2]===':';for(const [k,a] of Object.entries(HEADINGS))if(a.includes(h)&&(h.includes(' ')||k==='procedure'||typed))return{k,rest:m[3].trim(),named:true};
+    for(const [k,a] of Object.entries(SUBHEADINGS))if(a.includes(h))return{k,rest:m[3].trim(),label:h}}
   const lc=s.toLowerCase().trim();
   for(const [k,a] of Object.entries(LONG_HEADINGS))for(const h of a)if(lc.startsWith(h+' ')||lc.startsWith(h+','))return{k,rest:s.trim().slice(h.length).replace(/^[\s,.:-]+/,'')};
   return null}
@@ -312,8 +327,10 @@ function sortAll(){
   const parts=text.split(/\n+|(?<=[.!?])\s+(?=[A-Za-z0-9])/).map(s=>s.trim()).filter(Boolean);
   let cur='decision';const add={};const counts={};
   for(let p of parts){
+    p=unmark(p);if(!p)continue;
     const h=headingOf(p);
-    if(h){cur=h.k;if(h.k==='content')N.contentOn=true;if(!h.rest)continue;
+    if(h&&h.label){cur=h.k;const lab=h.label.replace(/^./,c=>c.toUpperCase())+':';(add[cur]=add[cur]||[]).push(lab);if(!h.rest)continue;p=h.rest}
+    else if(h){cur=h.k;if(h.k==='content')N.contentOn=true;if(!h.rest)continue;
       if(h.k==='procedure'&&h.named){N.procName=h.rest.replace(/[.]+$/,'');continue}
       p=h.rest}
     const f=fieldOf(p);
@@ -375,6 +392,7 @@ function blocks(at){
     if(sec.optional&&!N.contentOn)continue;
     let body=lineBlocks(N.s[sec.k]);
     if(sec.k==='procedure'){const kv=[];if(N.product.trim())kv.push(`<p class="kv"><b>Product:</b> ${esc(N.product.trim())}</p>`);if(N.areas.trim())kv.push(`<p class="kv"><b>Areas treated:</b> ${esc(N.areas.trim())}</p>`);body=kv.concat(body)}
+    if(sec.k==='consult'&&N.fitz){const f=FITZ.find(x=>x[0]===N.fitz);if(f)body.unshift(`<p class="kv"><b>Fitzpatrick skin type:</b> Type ${esc(f[0])} (${esc(f[1].replace(/\.$/,''))})</p>`)}
     if(sec.k==='routine'&&N.videoSent)body.push(`<div class="bl"><i></i><span>Personalised skincare routine video made and sent to patient.</span></div>`);
     const nextBox=sec.k==='plan'&&N.next.trim()?`<div class="na"><b>Next appointment:</b> ${esc(N.next.trim())}</div>`:'';
     if(!body.length&&!nextBox&&!(sec.k==='procedure'&&N.procName.trim()))continue;
