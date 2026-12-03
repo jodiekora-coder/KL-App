@@ -112,11 +112,11 @@ tr.win td{font-weight:700}
 #printout .rules{margin-top:6mm;background:#FFFBF2;border:1px solid #E6DFCC;border-radius:3mm;padding:4mm 5mm}
 #printout .rules ul{margin:2mm 0 0;padding-left:5mm;font:400 10pt/1.5 Inter,Arial,sans-serif}
 #printout .foot{margin-top:6mm;font:400 8.5pt/1.4 Inter,Arial,sans-serif;color:#5A6187;border-top:1px solid #E6DFCC;padding-top:3mm}
-</style></head><body>
+</style><script src="dictate.js"></script></head><body>
 
 <div class="wrap">
 <header class="top">
-  <div><div class="eyebrow">Kora Lawler Aesthetics · after every skin consultation · <span id="app-version">version 24</span></div>
+  <div><div class="eyebrow">Kora Lawler Aesthetics · after every skin consultation · <span id="app-version">version 25</span></div>
   <h1>Routine Video <em>Maker</em></h1></div>
 </header>
 
@@ -679,16 +679,16 @@ $('#copy').onclick=async()=>{const t=$('#msg').textContent;try{await navigator.c
 // ---------- advice + dictation ----------
 (function(){const ta=$('#advice'),mic=$('#mic'),hint=$('#mic-hint');ta.addEventListener('input',()=>{plan.advice=ta.value;changed(false)});
   $('#advice-clear').onclick=()=>{ta.value='';plan.advice='';changed(false)};
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false,base='';
+  let rec=null,on=false,base='';
   const stop=()=>{on=false;mic.setAttribute('aria-pressed','false');mic.textContent='🎤 Dictate';try{rec&&rec.stop()}catch(e){}};
   mic.onclick=()=>{if(on){stop();hint.textContent='Stopped. Tap Dictate to add more.';return}
-    if(!SR){ta.focus();hint.textContent='Tap the microphone on the iPad keyboard and speak. Your words go straight into the box.';return}
+    const SR=KLDictate.SR;if(!SR){KLDictate.keyboard(ta,hint);return}
     rec=new SR();rec.lang='en-IE';rec.continuous=true;rec.interimResults=true;base=ta.value&&!/\s$/.test(ta.value)?ta.value+' ':ta.value;
     rec.onresult=e=>{let fin='',mid='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else mid+=t}
       if(fin){base+=fin.trim().replace(/^./,c=>c.toUpperCase())+(/[.!?]$/.test(fin.trim())?' ':'. ')}ta.value=base+mid;plan.advice=ta.value;changed(false)};
-    rec.onerror=e=>{stop();hint.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone isn’t allowed here. Tap the microphone on the iPad keyboard instead.':'Dictation stopped. Tap Dictate to carry on, or use the microphone on the keyboard.'};
+    rec.onerror=e=>{stop();if(KLDictate.denied(e.error)){KLDictate.block();KLDictate.keyboard(ta,hint,'Dictate can’t use the mic here, so use the keyboard instead.')}else if(e.error!=='aborted')hint.textContent='Dictation stopped. Tap Dictate to carry on, or use the microphone on the keyboard.'};
     rec.onend=()=>{if(on){try{rec.start()}catch(e){stop()}}};
-    try{rec.start();on=true;mic.setAttribute('aria-pressed','true');mic.textContent='■ Stop';hint.textContent='Listening… speak your advice, then tap Stop. Check the words after.'}catch(e){ta.focus();hint.textContent='Tap the microphone on the iPad keyboard and speak.'}};})();
+    try{rec.start();on=true;mic.setAttribute('aria-pressed','true');mic.textContent='■ Stop';hint.textContent='Listening… speak your advice, then tap Stop. Check the words after.'}catch(e){KLDictate.block();KLDictate.keyboard(ta,hint)}};})();
 async function addLibImage(name,short,how,data,step){const id='u'+Date.now()+Math.floor(Math.random()*1000);LIB=LIB.filter(x=>x.name.toLowerCase()!==name.toLowerCase());
   IMG[id]=await toImg(data);LIB.push({id,name,short:short||shortOf(name),how:how||'',step:step||'',data});saveLib();renderLists();return id}
 window.KL_ROUTINE_API={getPlan:()=>plan,products:allProducts,changed,status,addLib:async(n,sh,h,d)=>{const im=await toImg(d);if(!im)return null;

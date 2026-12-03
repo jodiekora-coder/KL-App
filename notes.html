@@ -98,7 +98,7 @@ textarea.big{min-height:180px}
 .sg .v{min-height:62px;display:flex;align-items:flex-end;font-size:15px;padding-bottom:3px;border-bottom:1px solid #00167A}
 .sg .v img{display:block}
 .sg .l{font-size:12px;color:#3A4A9A;margin-top:4px}
-</style></head><body>
+</style><script src="dictate.js"></script></head><body>
 <div class="wrap">
 <header>
   <div><div class="eyebrow">Kora Lawler Aesthetics · clinic only · <span>version 23</span></div>
@@ -273,21 +273,21 @@ $('t-photo').onchange=e=>{N.photoConsent=e.target.checked;save()};
 $('all').oninput=e=>{N.all=e.target.value;save()};
 
 /* ---------- dictation (iPad Safari speech recognition, keyboard microphone as fallback) ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,recOn=false,recBtn=null,recDone=null;
+let rec=null,recOn=false,recBtn=null,recDone=null;
 function stopRec(){recOn=false;if(recBtn){recBtn.setAttribute('aria-pressed','false');recBtn.textContent='🎤 Dictate'}try{rec&&rec.stop()}catch(e){}const d=recDone;recBtn=null;recDone=null;if(d)d()}
 function dictate(ta,btn,onText,onStop){
   const hint=$('mic-hint');
   if(recOn){const same=recBtn===btn;stopRec();if(same)return}
-  if(!SR){ta.focus();hint.textContent='Tap the microphone on the iPad keyboard and speak.';return}
+  const SR=KLDictate.SR;if(!SR){KLDictate.keyboard(ta,hint,'',ta.id==='all'?'Then tap Sort into sections.':'');return}
   rec=new SR();rec.lang='en-IE';rec.continuous=true;rec.interimResults=true;
   let base=ta.value&&!/\s$/.test(ta.value)?ta.value+(ta.dataset.s?'\n':' '):ta.value;
   rec.onresult=e=>{let fin='',mid='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else mid+=t}
     if(fin){let f=fin.trim();if(f){f=f.replace(/^./,c=>c.toUpperCase());if(!/[.!?:]$/.test(f))f+='.';base+=f+(ta.dataset.s?'\n':' ')}}
     ta.value=base+mid;onText(ta.value)};
-  rec.onerror=e=>{const msg=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone isn’t allowed here. Tap in the box and use the microphone on the iPad keyboard instead.':'Dictation stopped. Tap Dictate to carry on.';stopRec();hint.textContent=msg};
+  rec.onerror=e=>{const denied=KLDictate.denied(e.error);if(denied)recDone=null;stopRec();if(denied){KLDictate.block();KLDictate.keyboard(ta,hint,'Dictate can’t use the mic here, so use the keyboard instead.')}else if(e.error!=='aborted')hint.textContent='Dictation stopped. Tap Dictate to carry on.'};
   rec.onend=()=>{if(recOn){try{rec.start()}catch(e){stopRec()}}};
   try{rec.start();recOn=true;recBtn=btn;recDone=onStop||null;btn.setAttribute('aria-pressed','true');btn.textContent='■ Stop';hint.textContent='Listening… tap Stop when you’re finished.'}
-  catch(e){ta.focus();hint.textContent='Tap the microphone on the iPad keyboard and speak.'}}
+  catch(e){KLDictate.block();KLDictate.keyboard(ta,hint,'',ta.id==='all'?'Then tap Sort into sections.':'')}}
 $('mic-all').onclick=()=>dictate($('all'),$('mic-all'),v=>{N.all=v;save()},()=>{if($('all').value.trim())sortAll()});
 
 /* ---------- sort dictated text into sections ---------- */
