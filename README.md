@@ -48,3 +48,11 @@ Per-treatment documents (SkinPen, skin boosters, anti-wrinkle, skin consultation
 - The suitability checklist makes a KL-branded PDF with the practitioner's saved name, IMC number and signature (from Clinical notes). Use the client number, never the name. Answers stay on the iPad only (IndexedDB) until "Start new checklist", or 3 days. The outcome can be added to today's clinical note.
 
 Invoices can now be made as a Receipt (paid in clinic, with date and method).
+
+## Referral letter (referral.html)
+
+Forms › Letters › Referral letter. Makes an A4 letter on KL letterhead (logo, navy and gold, Instrument Serif) to share or save as a PDF.
+
+- Name, qualification, IMC number, the date and the clinic address fill in by themselves. Name, qualification and IMC can be changed under "Your details on the letter" (saved on the iPad). The signature comes from Clinical notes; without one, the letter has a line to sign by hand.
+- Fields for the doctor or clinic and their address, Re: patient name and date of birth, and the letter itself (Dictate, or the keyboard mic in the home-screen app). A blank line starts a new paragraph; **stars** highlight words.
+- The letter stays on the iPad only (IndexedDB) until "Start new letter", or 3 days. Recently used doctors and clinics (no patient details) are remembered on the iPad for quick picking. Nothing is uploaded and no patient details are in this repo.
