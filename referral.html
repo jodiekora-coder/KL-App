@@ -103,12 +103,19 @@ details.me summary{cursor:pointer;font:600 14px var(--sans);color:var(--muted)}
 </style><script src="dictate.js"></script></head><body>
 <div class="wrap">
 <header>
-  <div><a class="back" href="forms.html">‹ Forms</a><div class="eyebrow" style="margin-top:6px">Kora Lawler Aesthetics · clinic only · <span>version 26</span></div>
+  <div><a class="back" href="forms.html">‹ Forms</a><div class="eyebrow" style="margin-top:6px">Kora Lawler Aesthetics · clinic only · <span>version 27</span></div>
   <h1>Referral <em>letter</em></h1></div>
   <button class="btn small" type="button" id="new-letter">Start new letter</button>
 </header>
 
 <p class="privacy">🔒 The letter stays on this iPad only, never online. It is wiped by <b>Start new letter</b>, or by itself after 3 days. Save the PDF to the client’s record in Clever Clinic.</p>
+
+<section class="card" aria-labelledby="h-paste">
+  <div class="sect-h"><h2 id="h-paste">Paste whole letter</h2><div class="tools"><button class="btn small" type="button" id="paste-mic">🎤 Dictate</button></div></div>
+  <p class="hint">Paste or dictate the whole letter here, then tap <b>Sort into the letter</b>. The doctor or clinic, address, date, greeting, Re: line and the letter fill in below. Your sign-off is left off, because your details are added by themselves.</p>
+  <textarea id="f-paste" rows="8" style="min-height:180px" placeholder="The Adare Clinic&#10;Address…&#10;&#10;Dear Doctor,&#10;&#10;Re: patient name, DOB …&#10;&#10;Thank you for seeing…&#10;&#10;Yours sincerely,"></textarea>
+  <div class="actions"><button class="btn primary" type="button" id="sort">Sort into the letter</button><p class="status" id="sort-status"></p></div>
+</section>
 
 <section class="card" aria-labelledby="h-to">
   <div class="sect-h"><h2 id="h-to">Referring to</h2><small>doctor or clinic</small></div>
@@ -219,6 +226,51 @@ $('tpl').onclick=()=>{const open='Thank you for seeing this patient, who present
   const cur=L.body.trim();L.body=(cur.startsWith(open)?cur:open+'\n\n'+cur).replace(/\s+$/,'');if(!L.body.endsWith(close))L.body+='\n\n'+close;
   L.body=L.body.replace(/\n{3,}/g,'\n\n');$('f-body').value=L.body;save();
   const i=L.body.indexOf(close);try{$('f-body').focus();$('f-body').setSelectionRange(i-2,i-2)}catch(e){}};
+
+/* ---------- paste a whole letter and sort it into the fields (like the Clinical notes sorter) ---------- */
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+function isoFrom(t){t=String(t||'').trim().replace(/[.,]$/,'');let m;
+  if(m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))return m[1]+'-'+pad(m[2])+'-'+pad(m[3]);
+  if(m=t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/)){let y=+m[3];if(y<100)y+=y>30?1900:2000;return y+'-'+pad(m[2])+'-'+pad(m[1])}
+  if(m=t.match(/^(?:\w+day,?\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([A-Za-z]{3,9})\.?,?\s+(\d{4})$/)){const mo=MON[m[2].toLowerCase().slice(0,m[2].toLowerCase().startsWith('sept')?4:3)];if(mo)return m[3]+'-'+pad(mo)+'-'+pad(m[1])}
+  if(m=t.match(/^(?:\w+day,?\s+)?([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/)){const mo=MON[m[1].toLowerCase().slice(0,3)];if(mo)return m[3]+'-'+pad(mo)+'-'+pad(m[2])}
+  return ''}
+const SIGNOFF=/^(yours\s+(sincerely|faithfully|truly)|kind(est)?\s+regards|best\s+(regards|wishes)|warm\s+regards|regards|with\s+(best|kind)\s+(regards|wishes)|many\s+thanks|thanks|sincerely)\s*[,.!]?$/i;
+function sortLetter(text){
+  const clean=l=>l.replace(/\*\*/g,'').replace(/^#+\s*/,'').trim();
+  let lines=String(text||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).filter(l=>!/^\s*(-{3,}|_{3,}|\*{3,})\s*$/.test(l));
+  const out={};
+  // sign-off: everything from "Yours sincerely" on is dropped (your details are added by themselves)
+  const so=lines.findIndex(l=>SIGNOFF.test(clean(l)));if(so>=0)lines=lines.slice(0,so);
+  let di=lines.findIndex(l=>/^dear\b/i.test(clean(l))||/^to whom it may concern/i.test(clean(l)));
+  let top=di>=0?lines.slice(0,di):[],rest=di>=0?lines.slice(di+1):lines.slice();
+  if(di>=0)out.sal=clean(lines[di]).replace(/[,;:]?$/,',');
+  // Re: line, before or after the greeting
+  const reAt=arr=>arr.findIndex(l=>/^re\s*[:\-]/i.test(clean(l)));
+  let reLine='';let ri=reAt(rest);
+  if(ri>=0&&rest.slice(0,ri).every(l=>!l.trim())){reLine=clean(rest[ri]);rest.splice(ri,1)}
+  else{const ti=reAt(top);if(ti>=0){reLine=clean(top[ti]);top.splice(ti,1)}else if(di<0&&(ri=reAt(rest))>=0&&ri<6){reLine=clean(rest[ri]);top=rest.slice(0,ri);rest=rest.slice(ri+1)}}
+  if(reLine){let r=reLine.replace(/^re\s*[:\-]\s*/i,'').trim();
+    const m=r.match(/^(.*?)[,;\s(]*\b(?:DOB|D\.O\.B\.?|date of birth)\b\s*[:\-]?\s*([^)]*?)\)?\s*$/i);
+    if(m){out.pt=m[1].trim().replace(/[,;(]$/,'').trim();const iso=isoFrom(m[2]);if(iso)out.dob=iso;else if(m[2].trim())out.pt+=(out.pt?', ':'')+'DOB '+m[2].trim()}
+    else out.pt=r.replace(/[.,]$/,'')}
+  // top block: date line, "private and confidential", then doctor or clinic + address
+  if(top.length){const keep=[];for(const l of top){const c=clean(l);if(!c)continue;if(/^private\s*(and|&)\s*confidential$/i.test(c))continue;
+      const iso=isoFrom(c.replace(/^date\s*[:\-]\s*/i,''));if(iso&&!out.date){out.date=iso;continue}keep.push(c.replace(/^to\s*[:\-]\s*/i,''))}
+    if(keep.length){out.to=keep[0].replace(/,$/,'');out.addr=keep.slice(1).map(x=>x.replace(/,$/,'')).join('\n')}}
+  // body: paragraphs kept, a blank line between each
+  const body=rest.join('\n').replace(/\n[ \t]+\n/g,'\n\n').replace(/\n{3,}/g,'\n\n').trim();
+  if(body)out.body=body;
+  return out}
+$('sort').onclick=()=>{const t=$('f-paste').value;if(!t.trim()){$('sort-status').textContent='Paste or dictate the letter first.';return}
+  const o=sortLetter(t);const got=[];
+  const names={to:'doctor or clinic',addr:'address',date:'date',sal:'greeting',pt:'patient',dob:'date of birth',body:'letter'};
+  for(const k of Object.keys(names))if(o[k]!=null&&o[k]!==''){L[k]=o[k];got.push(names[k])}
+  fill();save();
+  $('sort-status').textContent=got.length?'Filled in: '+got.join(', ')+'. Check the boxes below, then Make PDF.':'Couldn’t find the parts. The whole text went into the letter.';
+  if(!got.length){L.body=t.trim();fill();save()}
+  try{$('h-to').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}};
+$('paste-mic').onclick=()=>KLDictate.keyboard($('f-paste'),$('sort-status'),'','Say “new line” for a new line, then tap Sort into the letter.');
 
 /* ---------- dictation for the letter (keyboard mic in the home-screen app) ---------- */
 (function(){let rec=null,on=false,base='';const ta=$('f-body'),mic=$('mic'),hint=$('mic-hint');
