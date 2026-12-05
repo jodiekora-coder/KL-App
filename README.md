@@ -57,3 +57,13 @@ Forms › Letters › Referral letter. Makes an A4 letter on KL letterhead (logo
 - Fields for the doctor or clinic and their address, Re: patient name and date of birth, and the letter itself (Dictate, or the keyboard mic in the home-screen app). A blank line starts a new paragraph; **stars** highlight words.
 - **Paste whole letter**: paste (or dictate) a full letter and tap "Sort into the letter". It finds the doctor or clinic and address, the date, the greeting, the Re: line (patient name and DOB) and the letter, and fills the boxes. A pasted sign-off ("Yours sincerely" onwards) is dropped, because your details are added by themselves.
 - The letter stays on the iPad only (IndexedDB) until "Start new letter", or 3 days. Recently used doctors and clinics (no patient details) are remembered on the iPad for quick picking. Nothing is uploaded and no patient details are in this repo.
+
+## Social (social.html)
+
+Clinic content planner for Instagram and TikTok, in four tabs: Calendar, 12-week plan, Instagram and TikTok.
+
+- **Calendar**: each post by date with its cover, video, carousel slides, Instagram caption, TikTok caption and alt text (Copy buttons), and ticks for Posted on Instagram, Posted on TikTok and Shared to Story. Save video, Save cover and Save all slides open the iPad share sheet.
+- **12-week plan**: the content still to make, week by week, with Scripted, Filmed and Made ticks.
+- **Instagram / TikTok**: one entry per week (followers, new followers, views, reach, likes, comments, shares, saves, posts, DMs, bookings) plus notes: best post, what worked, what to improve, changes made and their impact. Shows the latest week against the week before, followers, views and new-follower charts, and a table of every week. Export CSV, Back up and Restore.
+- The plan, captions, covers and slides are NOT in this repo. They load on the iPad from a private `KL-social-plan.txt` (Add plan from Files). Videos are added from Files: pick them all at once and each goes to its day by file name.
+- Everything (plan, videos, ticks, edited captions, weekly numbers) is kept on the iPad only (IndexedDB). Nothing is uploaded. Adding an updated plan keeps ticks, edited captions, videos and numbers.

@@ -1,0 +1,338 @@
+<!doctype html><html lang="en-IE"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="KL App">
+<meta name="theme-color" content="#FFFBF2"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<title>KL Social</title>
+<style>
+@font-face{font-family:"Instrument Serif";font-weight:400;src:url(inv/instrument-serif.ttf) format("truetype")}
+:root{
+  --navy:#00167A;--gold:#FFC83C;--cream:#FFFBF2;
+  --bg:#FFFBF2;--panel:#FFFFFF;--ink:#0B1240;--muted:#5A6187;--line:#E6DFCC;--chip:#FFF3D1;--goldtext:#8A6400;--mark:#00167A;--done:#1F6B46;--warn:#9A4A00;
+  --serif:"Instrument Serif",Georgia,serif;--sans:-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#000E52;--panel:#0A1D6E;--ink:#FFFBF2;--muted:#B9BEDA;--line:#24368A;--chip:#1B2C82;--goldtext:#FFC83C;--mark:#FFC83C;--done:#7FD6A6;--warn:#FFB27A;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;padding:20px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:18px}
+header{border-bottom:1px solid var(--line);padding-bottom:14px}
+.eyebrow{font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+h1{font:400 clamp(34px,5vw,52px)/1 var(--serif);margin:6px 0 0}
+h2{font:400 30px/1.1 var(--serif);margin:0}
+h3{font:400 22px/1.15 var(--serif);margin:0}
+.sub{margin:8px 0 0;color:var(--muted);max-width:66ch}
+.note{font-size:13px;color:var(--muted);margin:0}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;position:sticky;top:max(6px,env(safe-area-inset-top,0px));z-index:10}
+.tabs button{all:unset;cursor:pointer;flex:1 1 120px;text-align:center;font:600 14px var(--sans);padding:10px 12px;border-radius:999px;color:var(--muted);min-height:24px}
+.tabs button[aria-selected=true]{background:var(--navy);color:var(--cream)}
+@media (prefers-color-scheme:dark){.tabs button[aria-selected=true]{background:var(--gold);color:#000E52}}
+.tabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:600 13px var(--sans);padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:20px}
+.btn.primary{background:var(--navy);color:var(--cream);border-color:var(--navy)}
+@media (prefers-color-scheme:dark){.btn.primary{background:var(--gold);color:#000E52;border-color:var(--gold)}}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.small{padding:7px 11px;font-size:12px}
+.btn.danger{color:#B3261E}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;min-width:0}
+.empty p{margin:0}
+textarea,input,select{font:400 16px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+textarea{min-height:90px;resize:vertical;line-height:1.45}
+label.f{display:grid;gap:4px;font:600 13px var(--sans);color:var(--muted);min-width:0}
+.pill{font:600 11px var(--sans);letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--ink);white-space:nowrap}
+.pill.ready{background:var(--navy);color:var(--cream)}
+@media (prefers-color-scheme:dark){.pill.ready{background:var(--gold);color:#000E52}}
+.pill.wait{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.pill.posted{background:var(--done);color:#fff}
+/* calendar */
+.week{display:grid;gap:10px}
+.weekhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:2px solid var(--gold);padding-top:12px;margin-top:6px}
+.day{display:grid;gap:10px}
+.dayhead{display:flex;gap:10px;align-items:baseline;font:600 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--goldtext)}
+.dayhead .today{background:var(--gold);color:#000E52;padding:2px 8px;border-radius:999px;letter-spacing:.06em}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 14px;min-height:64px}
+.item>summary::-webkit-details-marker{display:none}
+.item>summary:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.thumb{width:64px;height:80px;border-radius:8px;object-fit:cover;background:var(--chip);display:block}
+.thumb.ph{display:grid;place-content:center;font:600 10px var(--sans);color:var(--muted);text-align:center;padding:4px}
+.it{min-width:0}.it b{display:block;font:400 21px/1.15 var(--serif)}.it small{color:var(--muted);font-size:13px}
+.ist{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ibody{padding:0 14px 16px;display:grid;gap:14px;border-top:1px solid var(--line);padding-top:14px}
+.k{font:700 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--goldtext);margin:0 0 4px}
+.media{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.media video{width:min(100%,260px);border-radius:10px;background:#000;display:block}
+.media .cov{width:150px;border-radius:10px;border:1px solid var(--line);display:block;cursor:pointer}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scroll-snap-type:x mandatory}
+.strip button{all:unset;cursor:pointer;flex:none;scroll-snap-align:start}
+.strip img{width:120px;border-radius:8px;border:1px solid var(--line);display:block}
+.ticks{display:flex;gap:8px;flex-wrap:wrap}
+.tk{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:24px;padding:9px 13px;border:1.5px solid var(--line);border-radius:999px;font:600 13px var(--sans)}
+.tk .box{width:16px;height:16px;border:2px solid currentColor;border-radius:4px;position:relative;flex:none}
+.tk[aria-pressed=true]{background:var(--done);border-color:var(--done);color:#fff}
+.tk[aria-pressed=true] .box:after{content:"";position:absolute;left:3px;top:-1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tk:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.waitnote{border-left:3px solid var(--warn);padding:6px 10px;background:var(--chip);border-radius:0 8px 8px 0;font-size:14px}
+/* plan */
+details.pw{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+details.pw>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px;min-height:60px}
+details.pw>summary::-webkit-details-marker{display:none}
+details.pw>summary:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.pwt small{display:block;color:var(--muted);font-size:13px}
+.pitems{display:grid;gap:10px;padding:0 14px 16px}
+.pi{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:6px;min-width:0}
+.pi .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pi b{font-weight:600}
+.pi p{margin:0;color:var(--muted);font-size:14px}
+ul.every{margin:0;padding-left:20px;display:grid;gap:4px}
+/* analytics */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi span{display:block;font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kpi b{display:block;font:400 34px/1.1 var(--serif);margin-top:2px}
+.kpi small{font-size:13px;color:var(--muted)}
+.up{color:var(--done)}.down{color:#B3261E}
+@media (prefers-color-scheme:dark){.down{color:#FF9C94}}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.chart{position:relative}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:600 12px var(--sans);padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%)}
+.grid line{stroke:var(--line);stroke-width:1}
+.axis text{fill:var(--muted);font:11px var(--sans)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--chip)}
+td small{display:block;font-size:11px}
+.form{display:grid;gap:12px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.wk{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.wk>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:56px}
+.wk>summary::-webkit-details-marker{display:none}
+.wk .wb{padding:0 16px 16px;display:grid;gap:10px}
+.wk dl{margin:0;display:grid;gap:8px}
+.wk dt{font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--goldtext)}
+.wk dd{margin:0;white-space:pre-wrap}
+.ov{position:fixed;inset:0;background:rgba(0,14,82,.94);z-index:50;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow:auto;color:#FFFBF2}
+.ov img{max-width:100%;max-height:72vh;border-radius:10px}
+.ov .gal img{max-height:none;width:min(100%,420px);display:block;margin:0 auto 10px}
+.ov .btn{background:transparent;color:#FFFBF2;border-color:#FFC83C}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--navy);color:var(--cream);padding:10px 16px;border-radius:999px;font:600 13px var(--sans);z-index:60}
+.appnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px))}
+.appnav a,.appnav span{flex:0 1 200px;color:var(--muted);font:600 13px var(--sans);padding:8px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none}
+.appnav span{background:var(--chip);color:var(--ink)}
+.appnav svg{width:24px;height:24px}
+</style></head><body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Kora Lawler Aesthetics</div>
+  <h1>Social</h1>
+  <p class="sub">What goes out when, ready to download, plus the 12-week plan and your weekly Instagram and TikTok numbers. Everything here stays on this iPad.</p>
+</header>
+<div class="tabs" role="tablist" aria-label="Social sections">
+  <button role="tab" id="t-cal" aria-controls="p-cal" aria-selected="true" type="button">Calendar</button>
+  <button role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false" type="button">12-week plan</button>
+  <button role="tab" id="t-ig" aria-controls="p-ig" aria-selected="false" type="button">Instagram</button>
+  <button role="tab" id="t-tt" aria-controls="p-tt" aria-selected="false" type="button">TikTok</button>
+</div>
+<section id="p-cal" role="tabpanel" aria-labelledby="t-cal" class="wrap" style="gap:14px"></section>
+<section id="p-plan" role="tabpanel" aria-labelledby="t-plan" class="wrap" style="gap:14px" hidden></section>
+<section id="p-ig" role="tabpanel" aria-labelledby="t-ig" class="wrap" style="gap:14px" hidden></section>
+<section id="p-tt" role="tabpanel" aria-labelledby="t-tt" class="wrap" style="gap:14px" hidden></section>
+<input type="file" id="planfile" hidden accept=".txt,.json,text/plain,application/json">
+<input type="file" id="vidfiles" hidden accept="video/*,.mp4,.mov" multiple>
+</div>
+<nav class="appnav" aria-label="App sections">
+  <a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg>Routine videos</a>
+  <a href="invoice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg>Invoices</a>
+  <a href="stock.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>Stock</a>
+  <a href="notes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M12 9v6"/></svg>Clinical notes</a>
+  <a href="forms.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v-1h6v1M8.5 11l2 2 4-4M9 17h6"/></svg>Forms</a>
+  <a href="policies.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Policies</a>
+  <span aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="4"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.2" r=".9" fill="currentColor"/></svg>Social</span>
+</nav>
+<script>
+/* KL Social: the plan (captions, covers, slides) is loaded on the iPad from a private plan file.
+   Videos, ticks, edited captions and weekly numbers are kept in this iPad's own storage (IndexedDB).
+   Nothing is sent anywhere and none of it is in this public repo. */
+const DB='kl-social',ST='kv';
+let plan=null,ticks={},edits={},an={ig:[],tt:[]},hidePosted=false,vids=new Set();
+const $=id=>document.getElementById(id);
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function get(k){try{const d=await idb();return await new Promise(res=>{const q=d.transaction(ST).objectStore(ST).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch(e){return undefined}}
+async function put(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){toast('Could not save on this iPad. Is storage full?')}}
+async function del(k){try{const d=await idb();await new Promise(res=>{const t=d.transaction(ST,'readwrite');t.objectStore(ST).delete(k);t.oncomplete=res;t.onerror=res})}catch(e){}}
+async function keys(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction(ST).objectStore(ST).getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}catch(e){return []}}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function btn(label,cls,fn){const b=el('button','btn'+(cls?' '+cls:''),label);b.type='button';if(fn)b.onclick=fn;return b}
+function toast(m){const t=el('div','toast',m);t.setAttribute('role','status');document.body.append(t);setTimeout(()=>t.remove(),2600)}
+const fromIso=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=(d,o)=>d.toLocaleDateString('en-IE',o||{weekday:'short',day:'numeric',month:'short'});
+const today=iso(new Date());
+const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
+const stem=n=>String(n||'').toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/[\s_-]*(\(\d+\)|copy|\d)$/,'').replace(/[^a-z0-9]+/g,'');
+async function shareFiles(files,title){try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title});return true}}catch(e){if(e&&e.name==='AbortError')return true}return false}
+async function dataToFile(u,name){const b=await (await fetch(u)).blob();return new File([b],name,{type:b.type||'image/jpeg'})}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function saveFiles(files,title){if(!(await shareFiles(files,title)))files.forEach(f=>download(f,f.name))}
+function overlay(build){const o=el('div','ov');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');const b=el('div','bar');const x=btn('Close');x.onclick=()=>o.remove();b.append(x);o.append(b);build(o);document.body.append(o);x.focus()}
+function showImage(u,name,title){overlay(o=>{const im=new Image();im.src=u;im.alt=title;o.append(im);const b=el('div','bar');b.append(btn('Save this image','',async()=>saveFiles([await dataToFile(u,name)],title)));o.append(b);o.append(el('p','note','Or press and hold the image, then Save to Photos.'))})}
+function gallery(slides,title){overlay(o=>{o.append(el('p','note','Press and hold each image, then Save to Photos.'));const g=el('div','gal');slides.forEach((u,i)=>{const im=new Image();im.src=u;im.alt='Slide '+(i+1)+' of '+title;g.append(im)});o.append(g)})}
+
+/* ---------- tabs ---------- */
+const TABS=['cal','plan','ig','tt'];
+function showTab(t){TABS.forEach(k=>{$('t-'+k).setAttribute('aria-selected',k===t);$('p-'+k).hidden=k!==t});history.replaceState(null,'','#'+t);if(t==='ig'||t==='tt')renderAn(t)}
+TABS.forEach(k=>$('t-'+k).onclick=()=>showTab(k));
+$('t-cal').parentElement.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=TABS.findIndex(k=>$('t-'+k).getAttribute('aria-selected')==='true');const n=TABS[(i+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];showTab(n);$('t-'+n).focus()});
+
+/* ---------- ticks and captions ---------- */
+function tick(id,label){const b=el('button','tk');b.type='button';b.dataset.id=id;b.setAttribute('aria-pressed',!!ticks[id]);b.append(el('span','box'),el('span',null,label));
+  b.onclick=()=>{ticks[id]?delete ticks[id]:ticks[id]=1;put('ticks',ticks);b.setAttribute('aria-pressed',!!ticks[id]);refreshStatus()};return b}
+function field(id,label,text,rows){const w=el('label','f');w.append(el('span',null,label));const t=document.createElement('textarea');t.value=edits[id]??text??'';if(rows)t.style.minHeight=rows;
+  t.oninput=()=>{edits[id]=t.value};t.onchange=()=>put('edits',edits);w.append(t);
+  const c=btn('Copy','small');c.style.justifySelf='start';c.onclick=async e=>{e.preventDefault();try{await navigator.clipboard.writeText(t.value);c.textContent='Copied'}catch(x){t.select();c.textContent='Selected: tap Copy'}setTimeout(()=>c.textContent='Copy',1600)};w.append(c);return w}
+
+/* ---------- calendar ---------- */
+function isPosted(it){const p=it.platforms||['ig','tt'];return p.every(k=>ticks[it.id+'-'+k])}
+function statusPill(it){if(isPosted(it))return el('span','pill posted','Posted');if(it.status==='waiting')return el('span','pill wait','Waiting');if(it.status==='to make')return el('span','pill wait','To make');return el('span','pill ready','Ready')}
+function refreshStatus(){document.querySelectorAll('[data-st]').forEach(s=>{const it=plan.calendar.find(x=>x.id===s.dataset.st);if(it){s.textContent='';s.append(statusPill(it))}})}
+function videoBox(it){const w=el('div');const key='v-'+it.id;
+  const draw=async()=>{w.textContent='';const f=await get(key);
+    if(f){vids.add(it.id);const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=URL.createObjectURL(f);v.setAttribute('aria-label','Video: '+it.title);w.append(v);
+      const b=el('div','bar');b.style.marginTop='8px';b.append(btn('Save video','primary',()=>saveFiles([new File([f],it.file||slug(it.title)+'.mp4',{type:f.type||'video/mp4'})],it.title)),btn('Remove','small danger',async()=>{await del(key);vids.delete(it.id);draw()}));w.append(b)}
+    else{vids.delete(it.id);const p=el('p','note','Video not on this iPad yet'+(it.file?' ('+it.file+')':'')+'.');const inp=document.createElement('input');inp.type='file';inp.accept='video/*,.mp4,.mov';inp.hidden=true;
+      inp.onchange=async()=>{const fl=inp.files[0];if(fl){await put(key,fl);draw()}};const b=el('div','bar');b.style.marginTop='6px';b.append(btn('Add video from Files','',()=>inp.click()),inp);w.append(p,b)}};
+  draw();return w}
+function itemCard(it){const d=el('details','item');d.id='i-'+it.id;
+  const s=el('summary');let th;if(it.cover){th=new Image();th.className='thumb';th.src=it.cover;th.alt=''}else{th=el('div','thumb ph',it.type==='carousel'?'Carousel':it.type==='story'?'Story':'Video')}
+  const t=el('div','it');t.append(el('b',null,it.title));t.append(el('small',null,[it.time,it.type==='carousel'?'Carousel':it.type==='story'?'Story':'Video',it.series].filter(Boolean).join(' · ')));
+  const st=el('div','ist');const sp=el('span');sp.dataset.st=it.id;sp.append(statusPill(it));st.append(sp);s.append(th,t,st);d.append(s);
+  let built=false;d.addEventListener('toggle',()=>{if(!d.open||built)return;built=true;d.append(itemBody(it))});return d}
+function itemBody(it){const b=el('div','ibody');
+  if(it.note)b.append(el('div',it.status==='waiting'||it.status==='to make'?'waitnote':'note',it.note));
+  const m=el('div','media');
+  if(it.type==='video'){const vb=el('div');vb.append(el('div','k','Video'),videoBox(it));m.append(vb)}
+  if(it.cover){const cb=el('div');const im=new Image();im.className='cov';im.src=it.cover;im.alt='Cover for '+it.title;im.onclick=()=>showImage(it.cover,slug(it.title)+'-cover.jpg',it.title);cb.append(el('div','k','Cover'),im);
+    const bb=el('div','bar');bb.style.marginTop='8px';bb.append(btn('Save cover','small',async()=>saveFiles([await dataToFile(it.cover,slug(it.title)+'-cover.jpg')],it.title+' cover')));cb.append(bb);m.append(cb)}
+  if(m.childNodes.length)b.append(m);
+  if(it.slides&&it.slides.length){const sw=el('div');sw.append(el('div','k','Slides ('+it.slides.length+')'));const strip=el('div','strip');it.slides.forEach((u,i)=>{const bt=document.createElement('button');bt.type='button';bt.setAttribute('aria-label','Open slide '+(i+1));const im=new Image();im.src=u;im.alt='Slide '+(i+1);bt.append(im);bt.onclick=()=>showImage(u,slug(it.title)+'-'+(i+1)+'.jpg','Slide '+(i+1));strip.append(bt)});sw.append(strip);
+    const bb=el('div','bar');bb.append(btn('Save all '+it.slides.length+' slides','primary',async()=>{const fs=await Promise.all(it.slides.map((u,i)=>dataToFile(u,slug(it.title)+'-'+(i+1)+'.jpg')));if(!(await shareFiles(fs,it.title)))gallery(it.slides,it.title)}));sw.append(bb);b.append(sw)}
+  if(it.how)b.append(el('p','note','How to post: '+it.how));
+  if(it.ig!=null)b.append(field(it.id+'-ig','Instagram caption',it.ig));
+  if(it.tt!=null)b.append(field(it.id+'-tt','TikTok caption',it.tt,'70px'));
+  if(it.alt!=null)b.append(field(it.id+'-alt','Alt text',it.alt,'60px'));
+  const tk=el('div','ticks');const p=it.platforms||['ig','tt'];if(p.includes('ig'))tk.append(tick(it.id+'-ig','Posted on Instagram'));if(p.includes('tt'))tk.append(tick(it.id+'-tt','Posted on TikTok'));tk.append(tick(it.id+'-story','Shared to Story'));b.append(tk);
+  return b}
+function renderCal(){const P=$('p-cal');P.textContent='';
+  if(!plan){const c=el('div','card empty');c.append(el('h2',null,'Add the content plan'),el('p',null,'Add the plan file Claude sends you (KL-social-plan.txt). It holds the dates, captions, covers and slides. Then add the videos from Files.'));
+    c.append(btn('Add plan from Files','primary',()=>$('planfile').click()));c.append(el('p','note','The plan stays on this iPad only. When you add an updated plan, your ticks, edited captions, videos and weekly numbers are kept.'));P.append(c);return}
+  const top=el('div','card');const tb=el('div','bar');
+  tb.append(btn('Add videos from Files','primary',()=>$('vidfiles').click()),btn('Update plan from a file','',()=>$('planfile').click()));
+  const hp=btn(hidePosted?'Show posted':'Hide posted','small',()=>{hidePosted=!hidePosted;put('hidePosted',hidePosted);renderCal()});tb.append(hp);top.append(tb);
+  const vc=plan.calendar.filter(x=>x.type==='video'&&x.file).length;const have=plan.calendar.filter(x=>x.type==='video'&&x.file&&vids.has(x.id)).length;
+  top.append(el('p','note','Plan updated '+(plan.updated||'')+'. Videos on this iPad: '+have+' of '+vc+'. Pick all the videos at once and each one goes to the right day by its file name.'));P.append(top);
+  const byWeek=new Map();plan.calendar.slice().sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).forEach(it=>{if(hidePosted&&isPosted(it))return;const w=iso(monday(fromIso(it.date)));if(!byWeek.has(w))byWeek.set(w,[]);byWeek.get(w).push(it)});
+  let opened=false;
+  for(const [w,items] of byWeek){const wk=el('div','week');const h=el('div','weekhead');const ws=fromIso(w);h.append(el('h3',null,'Week of '+fmt(ws,{day:'numeric',month:'long'})));
+    const note=(plan.weekNotes||{})[w];if(note)h.append(el('span','note',note));wk.append(h);
+    const byDay=new Map();items.forEach(it=>{if(!byDay.has(it.date))byDay.set(it.date,[]);byDay.get(it.date).push(it)});
+    for(const [d,its] of byDay){const day=el('div','day');const dh=el('div','dayhead');dh.append(el('span',null,fmt(fromIso(d),{weekday:'long',day:'numeric',month:'long'})));if(d===today)dh.append(el('span','today','Today'));day.append(dh);
+      its.forEach(it=>{const c=itemCard(it);if(!opened&&d>=today&&!isPosted(it)){c.open=true;opened=true}day.append(c)});wk.append(day)}
+    P.append(wk)}
+  if(plan.posted&&plan.posted.length){const c=el('details','pw');const s=el('summary');const t=el('div','pwt');t.append(el('h3',null,'Already posted'),el('small',null,plan.posted.length+' posts since '+fmt(fromIso(plan.posted[plan.posted.length-1].date),{day:'numeric',month:'short'})));s.append(t);c.append(s);
+    const l=el('div','pitems');plan.posted.forEach(p=>{const r=el('div','pi');const tp=el('div','top');tp.append(el('span','pill',fmt(fromIso(p.date))),el('b',null,p.title));r.append(tp);if(p.note)r.append(el('p',null,p.note));l.append(r)});c.append(l);P.append(c)}}
+
+/* ---------- 12-week plan ---------- */
+function renderPlan(){const P=$('p-plan');P.textContent='';
+  if(!plan||!plan.weeks){const c=el('div','card');c.append(el('p',null,'The 12-week plan arrives with the plan file. Add it on the Calendar tab.'));P.append(c);return}
+  const intro=el('div','card');intro.append(el('h2',null,plan.planTitle||'The next 12 weeks'));if(plan.planIntro)intro.append(el('p','note',plan.planIntro));
+  if(plan.every&&plan.every.length){intro.append(el('div','k','Every week'));const u=el('ul','every');plan.every.forEach(x=>u.append(el('li',null,x)));intro.append(u)}P.append(intro);
+  const cw=iso(monday(new Date()));
+  plan.weeks.forEach(w=>{const d=el('details','pw');if(w.start===cw||(!P.querySelector('details[open]')&&w.start>cw))d.open=true;const s=el('summary');const t=el('div','pwt');
+    const ws=fromIso(w.start);t.append(el('h3',null,'Week '+w.n+': '+w.title),el('small',null,fmt(ws,{day:'numeric',month:'short'})+' to '+fmt(addDays(ws,6),{day:'numeric',month:'short'})+(w.theme?' · '+w.theme:'')));
+    const cnt=el('span','pill');const upd=()=>{const tot=w.items.length,dn=w.items.filter((x,i)=>ticks['p'+w.n+'-'+i+'-made']).length;cnt.textContent=dn+' of '+tot+' made'};upd();s.append(t,cnt);d.append(s);
+    const l=el('div','pitems');w.items.forEach((x,i)=>{const r=el('div','pi');const tp=el('div','top');tp.append(el('span','pill'+(x.status==='made'?' ready':''),x.type||'Post'));if(x.day)tp.append(el('span','pill',x.day));tp.append(el('b',null,x.title));r.append(tp);
+      if(x.note)r.append(el('p',null,x.note));if(x.needs)r.append(el('p',null,'Needs: '+x.needs));
+      const tk=el('div','ticks');const a=tick('p'+w.n+'-'+i+'-script','Scripted'),b=tick('p'+w.n+'-'+i+'-film','Filmed'),c=tick('p'+w.n+'-'+i+'-made','Made');c.addEventListener('click',upd);tk.append(a,b,c);r.append(tk);l.append(r)});
+    d.append(l);P.append(d)})}
+
+/* ---------- analytics ---------- */
+const FIELDS={
+  ig:[['followers','Followers (end of week)'],['gained','New followers'],['views','Views'],['reach','Accounts reached'],['profile','Profile visits'],['likes','Likes'],['comments','Comments'],['shares','Shares'],['saves','Saves'],['posts','Posts and Reels'],['dms','DMs (e.g. "SKIN")'],['bookings','Bookings from social']],
+  tt:[['followers','Followers (end of week)'],['gained','New followers'],['views','Video views'],['profile','Profile views'],['likes','Likes'],['comments','Comments'],['shares','Shares'],['saves','Saves'],['posts','Posts'],['dms','DMs'],['bookings','Bookings from social']]};
+const NOTES=[['top','Best post this week'],['worked','What worked'],['improve','What to improve'],['changes','Changes we made'],['impact','Impact of last week’s changes']];
+const NAME={ig:'Instagram',tt:'TikTok'};
+const n=v=>v===''||v==null||isNaN(+v)?null:+v;
+function sorted(p){return an[p].slice().sort((a,b)=>a.week.localeCompare(b.week))}
+function delta(cur,prev){if(cur==null||prev==null)return null;return cur-prev}
+function deltaEl(d,pct){const s=el('small');if(d==null){s.textContent='no earlier week';return s}const up=d>0,z=d===0;s.className=z?'':up?'up':'down';s.textContent=(z?'no change':(up?'▲ ':'▼ ')+Math.abs(d).toLocaleString('en-IE')+(pct!=null?' ('+(pct>0?'+':'')+pct+'%)':''))+' vs week before';return s}
+function lineChart(rows,key,label){const w=320,h=150,pl=36,pr=10,pt=14,pb=24;const pts=rows.map(r=>({w:r.week,v:n(r[key])})).filter(p=>p.v!=null);const box=el('div','chart card');box.append(el('div','k',label));
+  if(pts.length<2){box.append(el('p','note','Add two or more weeks to see the line.'));return box}
+  const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);if(key!=='followers')lo=0;if(hi===lo)hi=lo+1;const pad=(hi-lo)*.1;lo=key==='followers'?Math.max(0,lo-pad):0;hi+=pad;
+  const X=i=>pl+(pts.length===1?0:i*(w-pl-pr)/(pts.length-1)),Y=v=>pt+(h-pt-pb)*(1-(v-lo)/(hi-lo));
+  const NS='http://www.w3.org/2000/svg';const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('role','img');svg.setAttribute('aria-label',label+' by week: '+pts.map(p=>fmt(fromIso(p.w),{day:'numeric',month:'short'})+' '+p.v).join(', '));
+  const g=document.createElementNS(NS,'g');g.setAttribute('class','grid axis');[0,.5,1].forEach(f=>{const v=lo+(hi-lo)*f;const y=Y(v);const ln=document.createElementNS(NS,'line');ln.setAttribute('x1',pl);ln.setAttribute('x2',w-pr);ln.setAttribute('y1',y);ln.setAttribute('y2',y);g.append(ln);const tx=document.createElementNS(NS,'text');tx.setAttribute('x',pl-6);tx.setAttribute('y',y+4);tx.setAttribute('text-anchor','end');tx.textContent=Math.round(v).toLocaleString('en-IE');g.append(tx)});
+  pts.forEach((p,i)=>{if(pts.length>6&&i%2&&i!==pts.length-1)return;const tx=document.createElementNS(NS,'text');tx.setAttribute('x',X(i));tx.setAttribute('y',h-6);tx.setAttribute('text-anchor','middle');tx.textContent=fmt(fromIso(p.w),{day:'numeric',month:'short'});g.append(tx)});svg.append(g);
+  const path=document.createElementNS(NS,'path');path.setAttribute('d',pts.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p.v)).join(''));path.setAttribute('fill','none');path.setAttribute('stroke','var(--mark)');path.setAttribute('stroke-width','2');path.setAttribute('stroke-linejoin','round');svg.append(path);
+  pts.forEach((p,i)=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',X(i));c.setAttribute('cy',Y(p.v));c.setAttribute('r',4);c.setAttribute('fill','var(--mark)');c.setAttribute('stroke','var(--panel)');c.setAttribute('stroke-width','2');svg.append(c)});
+  const last=pts[pts.length-1];const lt=document.createElementNS(NS,'text');lt.setAttribute('x',X(pts.length-1));lt.setAttribute('y',Y(last.v)-9);lt.setAttribute('text-anchor','end');lt.setAttribute('style','fill:var(--ink);font:600 12px var(--sans)');lt.textContent=last.v.toLocaleString('en-IE');svg.append(lt);
+  const tip=el('div','tip');tip.hidden=true;box.append(svg,tip);
+  const move=e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)*w/r.width;let bi=0,bd=1e9;pts.forEach((p,i)=>{const d=Math.abs(X(i)-x);if(d<bd){bd=d;bi=i}});const p=pts[bi];tip.hidden=false;tip.textContent='Week of '+fmt(fromIso(p.w),{day:'numeric',month:'short'})+': '+p.v.toLocaleString('en-IE');tip.style.left=(svg.offsetLeft+X(bi)*r.width/w)+'px';tip.style.top=(svg.offsetTop+Y(p.v)*r.height/h)+'px'};
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',()=>tip.hidden=true);return box}
+function weekForm(p,row){const f=el('form','card form');const isNew=!row;row=row||{week:iso(monday(addDays(new Date(),-7)))};
+  f.append(el('h3',null,isNew?'Add a week':'Edit week of '+fmt(fromIso(row.week),{day:'numeric',month:'long'})));
+  const wl=el('label','f');wl.append(el('span',null,'Week starting (Monday)'));const wi=document.createElement('input');wi.type='date';wi.value=row.week;wi.required=true;wl.append(wi);f.append(wl);
+  const g=el('div','fgrid');const ins={};FIELDS[p].forEach(([k,l])=>{const lb=el('label','f');lb.append(el('span',null,l));const i=document.createElement('input');i.type='number';i.inputMode='numeric';i.min='0';i.value=row[k]??'';ins[k]=i;lb.append(i);g.append(lb)});f.append(g);
+  NOTES.forEach(([k,l])=>{const lb=el('label','f');lb.append(el('span',null,l));const t=document.createElement(k==='top'?'input':'textarea');t.value=row[k]||'';if(k!=='top')t.style.minHeight='70px';ins[k]=t;lb.append(t);f.append(lb)});
+  const b=el('div','bar');const sv=el('button','btn primary','Save week');sv.type='submit';b.append(sv,btn('Cancel','',()=>{f.remove()}));if(!isNew)b.append(btn('Delete week','small danger',async()=>{if(!confirmTwice(b.lastChild))return;an[p]=an[p].filter(r=>r.week!==row.week);await put('an-'+p,an[p]);renderAn(p);toast('Week deleted')}));f.append(b);
+  f.onsubmit=async e=>{e.preventDefault();const wk=iso(monday(fromIso(wi.value)));const r={week:wk};FIELDS[p].forEach(([k])=>{const v=n(ins[k].value);if(v!=null)r[k]=v});NOTES.forEach(([k])=>{const v=ins[k].value.trim();if(v)r[k]=v});
+    an[p]=an[p].filter(x=>x.week!==wk&&x.week!==row.week);an[p].push(r);await put('an-'+p,an[p]);renderAn(p);toast('Saved on this iPad')};
+  return f}
+let armed=null;function confirmTwice(b){if(armed===b)return true;armed=b;const t=b.textContent;b.textContent='Tap again to delete';setTimeout(()=>{if(armed===b){armed=null;b.textContent=t}},4000);return false}
+function renderAn(p){const P=$('p-'+p);P.textContent='';const rows=sorted(p);
+  const head=el('div','card');head.append(el('h2',null,NAME[p]+' weekly numbers'));head.append(el('p','note','Add each week on Monday from the '+NAME[p]+' app insights (or Metricool). Then write what worked, what to improve and what you changed, so next week you can see the impact.'));
+  const hb=el('div','bar');const add=btn('Add this week','primary');hb.append(add,btn('Export CSV','small',()=>exportCsv(p)),btn('Back up','small',backup),btn('Restore','small',()=>$('restore').click()));head.append(hb);P.append(head);
+  const slot=el('div');P.append(slot);add.onclick=()=>{slot.textContent='';const f=weekForm(p);slot.append(f);f.scrollIntoView({behavior:'smooth',block:'start'});f.querySelector('input').focus()};
+  if(!rows.length){P.append(el('p','note','No weeks yet. Tap Add this week.'));return}
+  const cur=rows[rows.length-1],prev=rows[rows.length-2];
+  const k=el('div','kpis');[['followers','Followers'],['gained','New followers'],['views',p==='ig'?'Views':'Video views'],['dms','DMs'],['bookings','Bookings']].forEach(([key,l])=>{const v=n(cur[key]);if(v==null&&key!=='followers'&&key!=='views')return;const c=el('div','kpi');c.append(el('span',null,l),el('b',null,v==null?'–':v.toLocaleString('en-IE')));const d=delta(v,prev?n(prev[key]):null);const pv=prev?n(prev[key]):null;c.append(deltaEl(d,d!=null&&pv?Math.round(d/pv*100):null));k.append(c)});
+  P.append(el('div','k','Week of '+fmt(fromIso(cur.week),{day:'numeric',month:'long'}))),P.append(k);
+  const ch=el('div','charts');ch.append(lineChart(rows,'followers','Followers'),lineChart(rows,'views',p==='ig'?'Views':'Video views'),lineChart(rows,'gained','New followers'));P.append(ch);
+  const tw=el('div','tablewrap');const tb=el('table');const cols=FIELDS[p].filter(([key])=>rows.some(r=>r[key]!=null));const th=el('tr');th.append(el('th',null,'Week'));cols.forEach(([,l])=>th.append(el('th',null,l.replace(/ \(.*\)/,''))));const thead=el('thead');thead.append(th);tb.append(thead);
+  const tbody=el('tbody');rows.slice().reverse().forEach((r,ri,arr)=>{const tr=el('tr');tr.append(el('td',null,fmt(fromIso(r.week),{day:'numeric',month:'short'})));const pr=arr[ri+1];cols.forEach(([key])=>{const td=el('td',null,r[key]==null?'–':(+r[key]).toLocaleString('en-IE'));const d=pr?delta(n(r[key]),n(pr[key])):null;if(d){const s=el('small',d>0?'up':'down',(d>0?'▲ ':'▼ ')+Math.abs(d).toLocaleString('en-IE'));td.append(s)}tr.append(td)});tbody.append(tr)});tb.append(tbody);tw.append(tb);
+  P.append(el('div','k','All weeks')),P.append(tw);
+  P.append(el('div','k','Notes, week by week'));
+  rows.slice().reverse().forEach((r,i)=>{const d=el('details','wk');if(i===0)d.open=true;const s=el('summary');const t=el('div');t.append(el('h3',null,'Week of '+fmt(fromIso(r.week),{day:'numeric',month:'long'})));const sm=el('small','note',[r.followers!=null?r.followers+' followers':'',r.views!=null?r.views.toLocaleString('en-IE')+' views':''].filter(Boolean).join(' · '));t.append(sm);s.append(t,el('span','pill',NOTES.some(([k])=>r[k])?'Notes':'No notes yet'));d.append(s);
+    const b=el('div','wb');const dl=el('dl');NOTES.forEach(([k,l])=>{if(r[k]){dl.append(el('dt',null,l),el('dd',null,r[k]))}});if(dl.childNodes.length)b.append(dl);else b.append(el('p','note','Tap Edit to add what worked and what to change.'));
+    b.append(btn('Edit this week','small',()=>{slot.textContent='';const f=weekForm(p,r);slot.append(f);f.scrollIntoView({behavior:'smooth',block:'start'})}));d.append(b);P.append(d)})}
+function csvCell(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportCsv(p){const cols=[['week','Week starting'],...FIELDS[p],...NOTES];const lines=[cols.map(c=>csvCell(c[1])).join(',')];sorted(p).forEach(r=>lines.push(cols.map(([k])=>csvCell(r[k])).join(',')));
+  const f=new File([lines.join('\n')],'KL-'+NAME[p]+'-weekly-'+today+'.csv',{type:'text/csv'});saveFiles([f],NAME[p]+' weekly numbers')}
+async function backup(){const data={kind:'kl-social-backup',saved:new Date().toISOString(),analytics:an,ticks,edits};const f=new File([JSON.stringify(data,null,1)],'KL-social-backup-'+today+'.json',{type:'application/json'});saveFiles([f],'KL social backup')}
+const rest=document.createElement('input');rest.type='file';rest.id='restore';rest.hidden=true;rest.accept='.json,application/json';document.body.append(rest);
+rest.onchange=async()=>{const f=rest.files[0];rest.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.kind!=='kl-social-backup')throw 0;
+  const merge=(a,b)=>{const m=new Map(a.map(r=>[r.week,r]));(b||[]).forEach(r=>m.set(r.week,r));return [...m.values()]};an.ig=merge(an.ig,j.analytics&&j.analytics.ig);an.tt=merge(an.tt,j.analytics&&j.analytics.tt);
+  ticks=Object.assign({},j.ticks,ticks);edits=Object.assign({},j.edits,edits);await put('an-ig',an.ig);await put('an-tt',an.tt);await put('ticks',ticks);await put('edits',edits);renderAll();toast('Backup restored')}catch(e){toast('That isn’t a KL social backup file')}};
+
+/* ---------- loading the plan and videos ---------- */
+async function loadPlan(text){let j;try{j=JSON.parse(text.trim())}catch(e){return false}if(!j||j.kind!=='kl-social-plan'||!Array.isArray(j.calendar))return false;
+  plan=j;await put('plan',plan);
+  for(const p of ['ig','tt']){const seed=j.seed&&j.seed[p];if(seed&&seed.length){const have=new Set(an[p].map(r=>r.week));let add=0;seed.forEach(r=>{if(!have.has(r.week)){an[p].push(r);add++}});if(add)await put('an-'+p,an[p])}}
+  return true}
+$('planfile').onchange=async()=>{const f=$('planfile').files[0];$('planfile').value='';if(!f)return;if(await loadPlan(await f.text())){renderAll();toast('Plan added')}else toast('That isn’t the KL social plan file')};
+$('vidfiles').onchange=async()=>{const fs=[...$('vidfiles').files];$('vidfiles').value='';if(!fs.length||!plan)return;let ok=0;const miss=[];
+  for(const f of fs){const s=stem(f.name);const it=plan.calendar.find(x=>x.file&&(x.file.toLowerCase()===f.name.toLowerCase()))||plan.calendar.find(x=>x.file&&stem(x.file)===s);if(it){await put('v-'+it.id,f);vids.add(it.id);ok++}else miss.push(f.name)}
+  renderCal();toast(ok+' video'+(ok===1?'':'s')+' added'+(miss.length?'. '+miss.length+' not matched: add those on their day':''))};
+async function renderAll(){vids=new Set((await keys()).filter(k=>String(k).startsWith('v-')).map(k=>k.slice(2)));renderCal();renderPlan();const t=TABS.find(k=>$('t-'+k).getAttribute('aria-selected')==='true');if(t==='ig'||t==='tt')renderAn(t)}
+(async()=>{plan=(await get('plan'))||null;ticks=(await get('ticks'))||{};edits=(await get('edits'))||{};an.ig=(await get('an-ig'))||[];an.tt=(await get('an-tt'))||[];hidePosted=!!(await get('hidePosted'));
+  await renderAll();const h=location.hash.slice(1);if(TABS.includes(h))showTab(h);
+  if(navigator.storage&&navigator.storage.persist)try{navigator.storage.persist()}catch(e){}})();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}</script>
+</body></html>
