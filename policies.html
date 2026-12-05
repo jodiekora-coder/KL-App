@@ -1,4 +1,5 @@
 <!doctype html><html lang="en-IE"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="KL App">
@@ -180,7 +181,7 @@ let pdfReady=null;
 async function detect(rec){// reads PDF text on the iPad only; photos are ticked by hand
   if(!(rec.type==='application/pdf'||/\.pdf$/i.test(rec.name)))return[];
   try{pdfReady=pdfReady||loadScript('inv/pdf/pdf.min.js').then(()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='inv/pdf/pdf.worker.min.js'});await pdfReady;
-    const doc=await pdfjsLib.getDocument({data:await rec.blob.arrayBuffer()}).promise;let text='';
+    const doc=await pdfjsLib.getDocument({data:await rec.blob.arrayBuffer(),isEvalSupported:false}).promise;let text='';
     for(let i=1;i<=Math.min(doc.numPages,15);i++){const c=await(await doc.getPage(i)).getTextContent();text+=' '+c.items.map(x=>x.str).join(' ')}
     return COVERS.filter(c=>c.kw.test(text)).map(c=>c.id)}catch(e){return[]}}
 async function share(list){
