@@ -67,3 +67,12 @@ Clinic content planner for Instagram and TikTok, in four tabs: Calendar, 12-week
 - **Instagram / TikTok**: one entry per week (followers, new followers, views, reach, likes, comments, shares, saves, posts, DMs, bookings) plus notes: best post, what worked, what to improve, changes made and their impact. Shows the latest week against the week before, followers, views and new-follower charts, and a table of every week. Export CSV, Back up and Restore.
 - The plan, captions, covers and slides are NOT in this repo. They load on the iPad from a private `KL-social-plan.txt` (Add plan from Files). Videos are added from Files: pick them all at once and each goes to its day by file name.
 - Everything (plan, videos, ticks, edited captions, weekly numbers) is kept on the iPad only (IndexedDB). Nothing is uploaded. Adding an updated plan keeps ticks, edited captions, videos and numbers.
+
+## My week (week.html)
+
+The app now opens on My week (once per launch; the Routine videos tab still opens the routine maker).
+
+- Days Monday to Sunday down the left, each with your plans for the day (tick, edit, add, remove) and that day's posts from the Social plan with Scheduled, Instagram and TikTok ticks (the same ticks as the Social tab).
+- Right side: Weekly focus, Priorities, Do later and Everything else.
+- **Tell me your week**: dictate or paste your week, then "Sort into my week". Lines starting with a day (or "Wednesday and Thursday", "Monday to Friday", "weekend", "every day") go to those days; "Focus", "Priorities", "Do later" and "Everything else" go to their boxes.
+- Arrows move between weeks. Everything is kept on the iPad only (IndexedDB). Nothing is uploaded.
