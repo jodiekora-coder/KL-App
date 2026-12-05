@@ -102,7 +102,7 @@ async function imageToCanvas(file){
     if(s/n<110)for(let y=by;y<Math.min(H,by+bs);y++)for(let x=bx;x<Math.min(W,bx+bs);x++){const k=(y*W+x)*4;d[k]=d[k+1]=d[k+2]=255-d[k]}}
   c.putImageData(im,0,0);return cv}
 async function readPdf(file){
-  const lib=await pdfjs();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  const lib=await pdfjs();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;
   let items=[];
   for(let i=1;i<=doc.numPages;i++){
     const page=await doc.getPage(i);const vp=page.getViewport({scale:1});const tc=await page.getTextContent();
