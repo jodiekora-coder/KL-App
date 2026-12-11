@@ -87,7 +87,7 @@ ul.rows{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .appnav a,.appnav span{flex:0 1 200px;color:var(--muted);font:600 13px var(--sans);padding:8px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none}
 .appnav span{background:var(--chip);color:var(--ink)}
 .appnav svg{width:24px;height:24px}
-</style><script src="dictate.js"></script></head><body>
+</style><script src="dictate.js"></script><script src="li.js"></script></head><body>
 <div class="wrap">
 <header>
   <div><div class="eyebrow">Kora Lawler Aesthetics</div><h1>My week</h1></div>
@@ -131,7 +131,7 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fromIso=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const BOX=[['focus','Weekly focus','The one thing this week is about'],['priorities','Priorities','Must get done'],['later','Do later','Could get done'],['other','Everything else','Anything else']];
-let wk=iso(monday(new Date())),W=null,plan=null,sticks={},jua=null,juaTicks={};
+let wk=iso(monday(new Date())),W=null,plan=null,sticks={},jua=null,juaTicks={},liPosts=[],liMeta={};
 const blank=()=>({days:DAYS.map(()=>[]),focus:'',priorities:[],later:[],other:[]});
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>put('kl-week','w-'+wk,W),250)}
 
@@ -158,6 +158,11 @@ function juaFor(date){const out=[];if(!jua||!jua.weeks)return out;const d=fromIs
 function jtick(id){const b=el('button','tk');b.type='button';b.setAttribute('aria-pressed',!!juaTicks[id]);b.append(el('span','box'),el('span',null,'Posted'));
   b.onclick=async()=>{const cur=(await get('jua','ticks'))||{};cur[id]?delete cur[id]:cur[id]=1;juaTicks=cur;await put('jua','ticks',cur);b.setAttribute('aria-pressed',!!cur[id])};return b}
 
+/* LinkedIn posts (Social > LinkedIn) on their Monday/Friday slot; Posted is shared with the Social tab */
+function liFor(date){const sch=KLLI.schedule(liPosts,liMeta,iso(new Date()));return KLLI.live(liPosts,liMeta).filter(p=>sch[p.id]&&sch[p.id].date===date).map(p=>({p,s:sch[p.id]}))}
+function litick(id){const b=el('button','tk');b.type='button';const on=!!(liMeta[id]&&liMeta[id].posted);b.setAttribute('aria-pressed',on);b.append(el('span','box'),el('span',null,'Posted'));
+  b.onclick=async()=>{const cur=(await get('kl-social','li-meta'))||{};const m=cur[id]||(cur[id]={});if(m.posted)delete m.posted;else m.posted=iso(new Date());liMeta=cur;await put('kl-social','li-meta',cur);render()};return b}
+
 /* ---------- render ---------- */
 function render(){const ws=fromIso(wk);const we=addDays(ws,6);const o={day:'numeric',month:'short'};$('wlabel').textContent=ws.toLocaleDateString('en-IE',o)+' – '+we.toLocaleDateString('en-IE',o);
   $('thisw').hidden=wk===iso(monday(new Date()));
@@ -168,6 +173,9 @@ function render(){const ws=fromIso(wk);const we=addDays(ws,6);const o={day:'nume
     const ps=postsFor(date);if(ps.length){b.append(el('div','sect','Social'));ps.forEach(p=>{const c=el('div','post');const a=el('a',null,p.title);a.href='social.html#cal';c.append(el('span','ty',TY[p.type]||'Post'),a);
       const t=el('div','ticks');t.append(stick(p.id+'-sched','Scheduled'));const pl=p.platforms||['ig','tt'];if(pl.includes('ig'))t.append(stick(p.id+'-ig','Instagram'));if(pl.includes('tt'))t.append(stick(p.id+'-tt','TikTok'));c.append(t);b.append(c)})}
     const jp=juaFor(date);if(jp.length){b.append(el('div','sect','Jodie Uses AI'));jp.forEach(p=>{const c=el('div','post jua');const a=el('a',null,p.title);a.href='jodie-uses-ai/';c.append(el('span','ty',TY[p.type]),a);const t=el('div','ticks');t.append(jtick(p.tick));c.append(t);b.append(c)})}
+    const lp=liFor(date);const dow=addDays(ws,i).getDay();
+    if(lp.length){b.append(el('div','sect','LinkedIn'));lp.forEach(({p})=>{const c=el('div','post');const a=el('a',null,p.title);a.href='social.html#li';c.append(el('span','ty','Post'),a);const t=el('div','ticks');t.append(litick(p.id));c.append(t);b.append(c)})}
+    else if(liPosts.length&&(dow===1||dow===5)&&date>=today&&!KLLI.postedInWeek(liMeta,wk)){b.append(el('div','sect','LinkedIn'));const c=el('div','post');const a=el('a',null,'LinkedIn day: no post ready yet');a.href='social.html#li';c.append(a);b.append(c)}
     d.append(band,b);D.append(d)});
   const S=$('side');S.textContent='';
   BOX.forEach(([k,t,s])=>{const bx=el('section','box2'+(k==='focus'?' focus':''));const h=el('div','bh');h.append(el('h2',null,t),el('small',null,s));bx.append(h);const bb=el('div','bb');
@@ -179,7 +187,7 @@ function applyAuto(){if(!plan||!plan.myweek||!plan.myweek.items)return false;W.a
   plan.myweek.items.forEach(a=>{if(done.has(a.id))return;const i=Math.round((fromIso(a.date)-ws)/864e5);if(i<0||i>6)return;
     const arr=a.box?W[a.box]:W.days[i];if(!arr)return;if(!arr.some(x=>(x.text||'').toLowerCase()===a.text.toLowerCase())){const e=arr.findIndex(x=>!(x.text||'').trim());if(e>=0)arr[e]={text:a.text};else arr.push({text:a.text})}W.applied.push(a.id);ch=true});
   return ch}
-async function load(){W=(await get('kl-week','w-'+wk))||blank();if(applyAuto())save();sticks=(await get('kl-social','ticks'))||{};juaTicks=(await get('jua','ticks'))||{};render()}
+async function load(){W=(await get('kl-week','w-'+wk))||blank();if(applyAuto())save();sticks=(await get('kl-social','ticks'))||{};juaTicks=(await get('jua','ticks'))||{};liPosts=(await get('kl-social','li-posts'))||[];liMeta=(await get('kl-social','li-meta'))||{};render()}
 $('prev').onclick=()=>{wk=iso(addDays(fromIso(wk),-7));load()};
 $('next').onclick=()=>{wk=iso(addDays(fromIso(wk),7));load()};
 $('thisw').onclick=()=>{wk=iso(monday(new Date()));load()};
