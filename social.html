@@ -131,18 +131,21 @@ td small{display:block;font-size:11px}
 <header>
   <div class="eyebrow">Kora Lawler Aesthetics</div>
   <h1>Social</h1>
-  <p class="sub">What goes out when, ready to download, plus the 12-week plan and your weekly Instagram and TikTok numbers. Everything here stays on this iPad.</p>
+  <p class="sub">What goes out when, ready to download, plus the 12-week plan, your weekly Instagram and TikTok numbers, and your LinkedIn posts. Everything here stays on this iPad.</p>
 </header>
 <div class="tabs" role="tablist" aria-label="Social sections">
   <button role="tab" id="t-cal" aria-controls="p-cal" aria-selected="true" type="button">Calendar</button>
   <button role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false" type="button">12-week plan</button>
   <button role="tab" id="t-ig" aria-controls="p-ig" aria-selected="false" type="button">Instagram</button>
   <button role="tab" id="t-tt" aria-controls="p-tt" aria-selected="false" type="button">TikTok</button>
+  <button role="tab" id="t-li" aria-controls="p-li" aria-selected="false" type="button">LinkedIn</button>
 </div>
 <section id="p-cal" role="tabpanel" aria-labelledby="t-cal" class="wrap" style="gap:14px"></section>
 <section id="p-plan" role="tabpanel" aria-labelledby="t-plan" class="wrap" style="gap:14px" hidden></section>
 <section id="p-ig" role="tabpanel" aria-labelledby="t-ig" class="wrap" style="gap:14px" hidden></section>
 <section id="p-tt" role="tabpanel" aria-labelledby="t-tt" class="wrap" style="gap:14px" hidden></section>
+<section id="p-li" role="tabpanel" aria-labelledby="t-li" class="wrap" style="gap:14px" hidden></section>
+<input type="file" id="lifile" hidden accept=".txt,.json,text/plain,application/json">
 <input type="file" id="planfile" hidden accept=".txt,.json,text/plain,application/json">
 <input type="file" id="vidfiles" hidden accept="video/*,.mp4,.mov" multiple>
 </div>
@@ -157,6 +160,7 @@ td small{display:block;font-size:11px}
   <a href="policies.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Policies</a>
   <span aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="4"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.2" r=".9" fill="currentColor"/></svg>Social</span>
 </nav>
+<script src="li.js"></script>
 <script>
 /* KL Social: the plan (captions, covers, slides) is loaded on the iPad from a private plan file.
    Videos, ticks, edited captions and weekly numbers are kept in this iPad's own storage (IndexedDB).
@@ -189,8 +193,8 @@ function showImage(u,name,title){overlay(o=>{const im=new Image();im.src=u;im.al
 function gallery(slides,title){overlay(o=>{o.append(el('p','note','Press and hold each image, then Save to Photos.'));const g=el('div','gal');slides.forEach((u,i)=>{const im=new Image();im.src=u;im.alt='Slide '+(i+1)+' of '+title;g.append(im)});o.append(g)})}
 
 /* ---------- tabs ---------- */
-const TABS=['cal','plan','ig','tt'];
-function showTab(t){TABS.forEach(k=>{$('t-'+k).setAttribute('aria-selected',k===t);$('p-'+k).hidden=k!==t});history.replaceState(null,'','#'+t);if(t==='ig'||t==='tt')renderAn(t)}
+const TABS=['cal','plan','ig','tt','li'];
+function showTab(t){TABS.forEach(k=>{$('t-'+k).setAttribute('aria-selected',k===t);$('p-'+k).hidden=k!==t});history.replaceState(null,'','#'+t);if(t==='ig'||t==='tt')renderAn(t);if(t==='li')renderLi()}
 TABS.forEach(k=>$('t-'+k).onclick=()=>showTab(k));
 $('t-cal').parentElement.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=TABS.findIndex(k=>$('t-'+k).getAttribute('aria-selected')==='true');const n=TABS[(i+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];showTab(n);$('t-'+n).focus()});
 
@@ -275,8 +279,8 @@ const n=v=>v===''||v==null||isNaN(+v)?null:+v;
 function sorted(p){return an[p].slice().sort((a,b)=>a.week.localeCompare(b.week))}
 function delta(cur,prev){if(cur==null||prev==null)return null;return cur-prev}
 function deltaEl(d,pct){const s=el('small');if(d==null){s.textContent='no earlier week';return s}const up=d>0,z=d===0;s.className=z?'':up?'up':'down';s.textContent=(z?'no change':(up?'▲ ':'▼ ')+Math.abs(d).toLocaleString('en-IE')+(pct!=null?' ('+(pct>0?'+':'')+pct+'%)':''))+' vs week before';return s}
-function lineChart(rows,key,label){const w=320,h=150,pl=36,pr=10,pt=14,pb=24;const pts=rows.map(r=>({w:r.week,v:n(r[key])})).filter(p=>p.v!=null);const box=el('div','chart card');box.append(el('div','k',label));
-  if(pts.length<2){box.append(el('p','note','Add two or more weeks to see the line.'));return box}
+function lineChart(rows,key,label,pre){pre=pre||'Week of ';const w=320,h=150,pl=36,pr=10,pt=14,pb=24;const pts=rows.map(r=>({w:r.week,v:n(r[key])})).filter(p=>p.v!=null);const box=el('div','chart card');box.append(el('div','k',label));
+  if(pts.length<2){box.append(el('p','note',pre==='Week of '?'Add two or more weeks to see the line.':'Add numbers for two or more posts to see the line.'));return box}
   const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);if(key!=='followers')lo=0;if(hi===lo)hi=lo+1;const pad=(hi-lo)*.1;lo=key==='followers'?Math.max(0,lo-pad):0;hi+=pad;
   const X=i=>pl+(pts.length===1?0:i*(w-pl-pr)/(pts.length-1)),Y=v=>pt+(h-pt-pb)*(1-(v-lo)/(hi-lo));
   const NS='http://www.w3.org/2000/svg';const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('role','img');svg.setAttribute('aria-label',label+' by week: '+pts.map(p=>fmt(fromIso(p.w),{day:'numeric',month:'short'})+' '+p.v).join(', '));
@@ -286,7 +290,7 @@ function lineChart(rows,key,label){const w=320,h=150,pl=36,pr=10,pt=14,pb=24;con
   pts.forEach((p,i)=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',X(i));c.setAttribute('cy',Y(p.v));c.setAttribute('r',4);c.setAttribute('fill','var(--mark)');c.setAttribute('stroke','var(--panel)');c.setAttribute('stroke-width','2');svg.append(c)});
   const last=pts[pts.length-1];const lt=document.createElementNS(NS,'text');lt.setAttribute('x',X(pts.length-1));lt.setAttribute('y',Y(last.v)-9);lt.setAttribute('text-anchor','end');lt.setAttribute('style','fill:var(--ink);font:600 12px var(--sans)');lt.textContent=last.v.toLocaleString('en-IE');svg.append(lt);
   const tip=el('div','tip');tip.hidden=true;box.append(svg,tip);
-  const move=e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)*w/r.width;let bi=0,bd=1e9;pts.forEach((p,i)=>{const d=Math.abs(X(i)-x);if(d<bd){bd=d;bi=i}});const p=pts[bi];tip.hidden=false;tip.textContent='Week of '+fmt(fromIso(p.w),{day:'numeric',month:'short'})+': '+p.v.toLocaleString('en-IE');tip.style.left=(svg.offsetLeft+X(bi)*r.width/w)+'px';tip.style.top=(svg.offsetTop+Y(p.v)*r.height/h)+'px'};
+  const move=e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)*w/r.width;let bi=0,bd=1e9;pts.forEach((p,i)=>{const d=Math.abs(X(i)-x);if(d<bd){bd=d;bi=i}});const p=pts[bi];tip.hidden=false;tip.textContent=pre+fmt(fromIso(p.w),{day:'numeric',month:'short'})+': '+p.v.toLocaleString('en-IE');tip.style.left=(svg.offsetLeft+X(bi)*r.width/w)+'px';tip.style.top=(svg.offsetTop+Y(p.v)*r.height/h)+'px'};
   svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',()=>tip.hidden=true);return box}
 function weekForm(p,row){const f=el('form','card form');const isNew=!row;row=row||{week:iso(monday(addDays(new Date(),-7)))};
   f.append(el('h3',null,isNew?'Add a week':'Edit week of '+fmt(fromIso(row.week),{day:'numeric',month:'long'})));
@@ -317,14 +321,110 @@ function renderAn(p){const P=$('p-'+p);P.textContent='';const rows=sorted(p);
 function csvCell(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function exportCsv(p){const cols=[['week','Week starting'],...FIELDS[p],...NOTES];const lines=[cols.map(c=>csvCell(c[1])).join(',')];sorted(p).forEach(r=>lines.push(cols.map(([k])=>csvCell(r[k])).join(',')));
   const f=new File([lines.join('\n')],'KL-'+NAME[p]+'-weekly-'+today+'.csv',{type:'text/csv'});saveFiles([f],NAME[p]+' weekly numbers')}
-async function backup(){const data={kind:'kl-social-backup',saved:new Date().toISOString(),analytics:an,ticks,edits};const f=new File([JSON.stringify(data,null,1)],'KL-social-backup-'+today+'.json',{type:'application/json'});saveFiles([f],'KL social backup')}
+async function backup(){const data={kind:'kl-social-backup',saved:new Date().toISOString(),analytics:an,ticks,edits,linkedin:{posts:li.posts,meta:li.meta,stats:li.stats}};const f=new File([JSON.stringify(data,null,1)],'KL-social-backup-'+today+'.json',{type:'application/json'});saveFiles([f],'KL social backup')}
 const rest=document.createElement('input');rest.type='file';rest.id='restore';rest.hidden=true;rest.accept='.json,application/json';document.body.append(rest);
 rest.onchange=async()=>{const f=rest.files[0];rest.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.kind!=='kl-social-backup')throw 0;
   const merge=(a,b)=>{const m=new Map(a.map(r=>[r.week,r]));(b||[]).forEach(r=>m.set(r.week,r));return [...m.values()]};an.ig=merge(an.ig,j.analytics&&j.analytics.ig);an.tt=merge(an.tt,j.analytics&&j.analytics.tt);
-  ticks=Object.assign({},j.ticks,ticks);edits=Object.assign({},j.edits,edits);await put('an-ig',an.ig);await put('an-tt',an.tt);await put('ticks',ticks);await put('edits',edits);renderAll();toast('Backup restored')}catch(e){toast('That isn’t a KL social backup file')}};
+  ticks=Object.assign({},j.ticks,ticks);edits=Object.assign({},j.edits,edits);if(j.linkedin){const have=new Set(li.posts.map(x=>x.id));(j.linkedin.posts||[]).forEach(x=>{if(!have.has(x.id))li.posts.push(x)});li.meta=Object.assign({},j.linkedin.meta,li.meta);li.stats=Object.assign({},j.linkedin.stats,li.stats);await liSave()}await put('an-ig',an.ig);await put('an-tt',an.tt);await put('ticks',ticks);await put('edits',edits);renderAll();toast('Backup restored')}catch(e){toast('That isn’t a KL social backup file')}};
+
+/* ---------- LinkedIn ----------
+   Posts come from a private LinkedIn file Claude sends (KL-linkedin-posts.txt) or are added here.
+   Slots are Monday and Friday (see li.js); numbers are kept per post because posting isn't weekly-fixed. */
+const li={posts:[],meta:{},stats:{}};
+let liForm=null;
+async function liSave(){await put('li-posts',li.posts);await put('li-meta',li.meta);await put('li-stats',li.stats)}
+async function liImport(arr){const byId=new Map(li.posts.map(x=>[x.id,x]));let add=0,upd=0;
+  arr.forEach(x=>{if(!x||!x.id)return;const cur=byId.get(x.id);const clean={id:String(x.id),n:+x.n||0,title:String(x.title||'LinkedIn post'),text:String(x.text||''),images:Array.isArray(x.images)?x.images.filter(u=>/^data:image\//.test(u)):[],alt:String(x.alt||''),note:String(x.note||''),src:'file'};
+    if(cur){if(cur.src==='own')return;Object.assign(cur,clean);upd++}else{li.posts.push(clean);byId.set(clean.id,clean);add++}});
+  await liSave();return {add,upd}}
+const LI_FIELDS=[['impressions','Impressions'],['reached','Members reached'],['reactions','Reactions'],['comments','Comments'],['reposts','Reposts'],['profile','Profile viewers from this post'],['gained','Followers gained'],['followers','Followers now (total)']];
+const liDate=s=>fmt(fromIso(s),{weekday:'short',day:'numeric',month:'short'});
+function liMeta(id){return li.meta[id]||(li.meta[id]={})}
+function liImg(p){const ims=p.images||[];return ims}
+function liCard(p,sch,open){const d=el('details','item');d.id='li-'+p.id;const m=li.meta[p.id]||{};const s=el('summary');
+  let th;if(p.images&&p.images[0]){th=new Image();th.className='thumb';th.src=p.images[0];th.alt=''}else th=el('div','thumb ph','Text post');
+  const t=el('div','it');t.append(el('b',null,p.title));const when=sch?(m.posted?'Posted '+liDate(m.posted):(sch.fixed?'Planned ':'Next slot ')+liDate(sch.date)+(sch.date===today?' (today)':'')):'';
+  t.append(el('small',null,[when,(p.images&&p.images.length>1)?p.images.length+' images':p.images&&p.images.length?'Image':'Text only'].filter(Boolean).join(' · ')));
+  const st=el('div','ist');st.append(m.posted?el('span','pill posted','Posted'):sch&&sch.date===today?el('span','pill ready','Today'):el('span','pill','Up next'));s.append(th,t,st);d.append(s);
+  let built=false;const build=()=>{if(built)return;built=true;d.append(liBody(p))};d.addEventListener('toggle',()=>{if(d.open)build()});if(open){d.open=true;build()}return d}
+function liBody(p){const b=el('div','ibody');const m=liMeta(p.id);
+  if(p.note)b.append(el('div','note',p.note));
+  const ims=liImg(p);
+  if(ims.length){const sw=el('div');sw.append(el('div','k',ims.length>1?'Images ('+ims.length+', post them in this order)':'Image'));
+    if(ims.length===1){const im=new Image();im.className='cov';im.style.width='220px';im.src=ims[0];im.alt=p.alt||('Image for '+p.title);im.onclick=()=>showImage(ims[0],slug(p.title)+'.png',p.title);sw.append(im)}
+    else{const strip=el('div','strip');ims.forEach((u,i)=>{const bt=document.createElement('button');bt.type='button';bt.setAttribute('aria-label','Open image '+(i+1));const im=new Image();im.src=u;im.alt='Image '+(i+1);bt.append(im);bt.onclick=()=>showImage(u,slug(p.title)+'-'+(i+1)+'.png','Image '+(i+1));strip.append(bt)});sw.append(strip)}
+    const bb=el('div','bar');bb.style.marginTop='8px';bb.append(btn(ims.length>1?'Save all '+ims.length+' images':'Save image','primary',async()=>{const fs=await Promise.all(ims.map((u,i)=>dataToFile(u,slug(p.title)+(ims.length>1?'-'+(i+1):'')+(/^data:image\/png/.test(u)?'.png':'.jpg'))));if(!(await shareFiles(fs,p.title))){if(ims.length>1)gallery(ims,p.title);else showImage(ims[0],slug(p.title)+'.png',p.title)}}));sw.append(bb);b.append(sw)}
+  b.append(field(p.id+'-li','LinkedIn post text',p.text,'220px'));
+  if(p.alt)b.append(field(p.id+'-lialt','Alt text',p.alt,'60px'));
+  const open=el('a','btn small','Open LinkedIn');open.href='https://www.linkedin.com/feed/';open.target='_blank';open.rel='noopener';
+  /* posted tick records the date, which the weekly goal and numbers use */
+  const tk=el('div','ticks');const pb=el('button','tk');pb.type='button';pb.setAttribute('aria-pressed',!!m.posted);pb.append(el('span','box'),el('span',null,m.posted?'Posted on LinkedIn ('+liDate(m.posted)+')':'Posted on LinkedIn'));
+  pb.onclick=async()=>{if(m.posted)delete m.posted;else m.posted=today;await liSave();renderLi(p.id)};tk.append(pb,open);b.append(tk);
+  /* planned date */
+  const pl=el('div','bar');const dl=el('label','f');dl.style.maxWidth='240px';dl.append(el('span',null,m.posted?'Posted on':'Plan for a different day (optional)'));const di=document.createElement('input');di.type='date';di.value=m.posted||m.date||'';
+  di.onchange=async()=>{if(m.posted){if(di.value)m.posted=di.value}else{if(di.value)m.date=di.value;else delete m.date}await liSave();renderLi(p.id)};dl.append(di);pl.append(dl);
+  if(m.date&&!m.posted)pl.append(btn('Back to the next Mon/Fri slot','small',async()=>{delete m.date;await liSave();renderLi(p.id)}));b.append(pl);
+  /* numbers */
+  if(m.posted){const nf=el('details','wk');const st=li.stats[p.id]||{};const ns=el('summary');ns.append(el('h3',null,'Numbers for this post'),el('span','pill',Object.keys(st).some(k=>k!=='note'&&st[k]!=null)?'Added':'Add after a few days'));nf.append(ns);
+    const wb=el('div','wb');const g=el('div','fgrid');const ins={};LI_FIELDS.forEach(([k,l])=>{const lb=el('label','f');lb.append(el('span',null,l));const i=document.createElement('input');i.type='number';i.inputMode='numeric';i.min='0';i.value=st[k]??'';ins[k]=i;lb.append(i);g.append(lb)});wb.append(g);
+    const nl=el('label','f');nl.append(el('span',null,'Notes (what worked, worth doing again?)'));const nt=document.createElement('textarea');nt.style.minHeight='70px';nt.value=st.note||'';nl.append(nt);wb.append(nl);
+    const sv=btn('Save numbers','primary',async()=>{const r={};LI_FIELDS.forEach(([k])=>{const v=n(ins[k].value);if(v!=null)r[k]=v});if(nt.value.trim())r.note=nt.value.trim();li.stats[p.id]=r;await liSave();toast('Saved on this iPad');renderLi(p.id)});
+    wb.append(el('p','note','On LinkedIn, tap the post, then View analytics. Add them a few days after posting.'));const bb=el('div','bar');bb.append(sv);wb.append(bb);nf.append(wb);b.append(nf)}
+  /* edit / remove */
+  const eb=el('div','bar');if(p.src==='own')eb.append(btn('Edit this post','small',()=>liEdit(p)));
+  eb.append(btn('Remove post','small danger',async function(){if(!confirmTwice(this))return;if(p.src==='own')li.posts=li.posts.filter(x=>x.id!==p.id);else liMeta(p.id).removed=1;await liSave();renderLi();toast('Post removed')}));b.append(eb);
+  return b}
+function readImg(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(f)})}
+function liEdit(p){const P=$('p-li');const isNew=!p;p=p||{id:'own-'+Date.now(),src:'own',title:'',text:'',images:[],added:new Date().toISOString(),n:9999};
+  const f=el('form','card form');f.append(el('h3',null,isNew?'Add a LinkedIn post':'Edit post'));
+  const tl=el('label','f');tl.append(el('span',null,'Short name (just for you)'));const ti=document.createElement('input');ti.value=p.title;ti.required=true;ti.placeholder='e.g. What audit taught me about marketing';tl.append(ti);f.append(tl);
+  const xl=el('label','f');xl.append(el('span',null,'Post text'));const xt=document.createElement('textarea');xt.style.minHeight='200px';xt.value=edits[p.id+'-li']??p.text;xl.append(xt);f.append(xl);
+  let imgs=(p.images||[]).slice();const iw=el('div');const drawI=()=>{iw.textContent='';iw.append(el('div','k','Images ('+imgs.length+')'));if(imgs.length){const strip=el('div','strip');imgs.forEach((u,i)=>{const bt=document.createElement('button');bt.type='button';bt.setAttribute('aria-label','Remove image '+(i+1));const im=new Image();im.src=u;im.alt='Image '+(i+1)+', tap to remove';bt.append(im);bt.onclick=()=>{imgs.splice(i,1);drawI()};strip.append(bt)});iw.append(strip,el('p','note','Tap an image to take it out.'))}
+    const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;inp.hidden=true;inp.onchange=async()=>{for(const fl of inp.files){try{imgs.push(await readImg(fl))}catch(e){}}drawI()};const bb=el('div','bar');bb.append(btn('Add images from Photos or Files','',()=>inp.click()),inp);iw.append(bb)};drawI();f.append(iw);
+  const b=el('div','bar');const sv=el('button','btn primary','Save post');sv.type='submit';b.append(sv,btn('Cancel','',()=>{f.remove();liForm=null}));f.append(b);
+  f.onsubmit=async e=>{e.preventDefault();p.title=ti.value.trim()||'LinkedIn post';p.text=xt.value;delete edits[p.id+'-li'];put('edits',edits);p.images=imgs;if(isNew)li.posts.push(p);await liSave();liForm=null;renderLi(p.id);toast('Saved on this iPad')};
+  liForm=f;const slot=$('li-slot');slot.textContent='';slot.append(f);f.scrollIntoView({behavior:'smooth',block:'start'});ti.focus()}
+function renderLi(openId){const P=$('p-li');P.textContent='';const posts=KLLI.live(li.posts,li.meta);const sch=KLLI.schedule(li.posts,li.meta,today);
+  const head=el('div','card');head.append(el('h2',null,'LinkedIn'));
+  const wk=iso(monday(new Date()));const thisW=KLLI.postedInWeek(li.meta,wk);
+  head.append(el('p','note','Posting days are Monday and Friday, and the goal is at least one post a week. The next post always moves to the next free Monday or Friday, so if you miss a day nothing piles up.'));
+  const goal=el('div','kpis');const gk=el('div','kpi');gk.append(el('span',null,'This week'),el('b',null,thisW+' posted'));const gs=el('small',thisW?'up':'');gs.textContent=thisW?'Weekly goal met':'Goal: at least 1 this week';gk.append(gs);goal.append(gk);
+  /* last 8 weeks */
+  const wkk=el('div','kpi');wkk.append(el('span',null,'Last 8 weeks'));const dots=el('div');dots.style.cssText='display:flex;gap:6px;margin-top:10px;flex-wrap:wrap';let hit=0;
+  for(let i=7;i>=0;i--){const ws=iso(addDays(fromIso(wk),-7*i));const c=KLLI.postedInWeek(li.meta,ws);if(c)hit++;const dt=el('span');dt.style.cssText='width:18px;height:18px;border-radius:50%;border:2px solid var(--done);'+(c?'background:var(--done)':'');dt.title='Week of '+fmt(fromIso(ws),{day:'numeric',month:'short'})+': '+c+' posted';dt.setAttribute('aria-label',dt.title);dots.append(dt)}
+  wkk.append(dots);const ws2=el('small');ws2.textContent=hit+' of 8 weeks with a post';wkk.append(ws2);goal.append(wkk);head.append(goal);
+  const hb=el('div','bar');hb.append(btn('Add a post','primary',()=>liEdit()),btn('Add posts from a file','',()=>$('lifile').click()));head.append(hb);P.append(head);
+  const slot=el('div');slot.id='li-slot';P.append(slot);
+  if(!posts.length){const c=el('div','card empty');c.append(el('p',null,'No LinkedIn posts yet. Add the LinkedIn file Claude sends you (KL-linkedin-posts.txt), or tap Add a post.'));P.append(c);liStats(P,posts);return}
+  const up=posts.filter(p=>!(li.meta[p.id]||{}).posted).sort((a,b)=>sch[a.id].date.localeCompare(sch[b.id].date));
+  const done=posts.filter(p=>(li.meta[p.id]||{}).posted).sort((a,b)=>sch[b.id].date.localeCompare(sch[a.id].date));
+  if(up.length){P.append(el('div','k','Up next'));up.forEach((p,i)=>P.append(liCard(p,sch[p.id],openId?openId===p.id:i===0)))}
+  liStats(P,posts);
+  if(done.length){P.append(el('div','k','Posted'));done.forEach(p=>P.append(liCard(p,sch[p.id],openId===p.id)))}
+  if(openId){const t=$('li-'+openId);if(t)t.scrollIntoView({block:'start'})}}
+function liStats(P,posts){const rows=posts.filter(p=>(li.meta[p.id]||{}).posted&&li.stats[p.id]).map(p=>Object.assign({week:li.meta[p.id].posted,title:p.title},li.stats[p.id])).sort((a,b)=>a.week.localeCompare(b.week));
+  const box=el('div','card');box.append(el('h3',null,'Is LinkedIn worth it?'));
+  if(!rows.length){box.append(el('p','note','Once you add the numbers for a posted post, this shows how each one did and whether it’s growing.'));P.append(box);return}
+  const imp=rows.map(r=>n(r.impressions)).filter(v=>v!=null);const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+  const k=el('div','kpis');const kp=(l,v,sm)=>{const c=el('div','kpi');c.append(el('span',null,l),el('b',null,v==null?'–':(+v).toLocaleString('en-IE')));if(sm)c.append(sm);k.append(c)};
+  const lastF=[...rows].reverse().find(r=>n(r.followers)!=null);const gained=rows.reduce((s,r)=>s+(n(r.gained)||0),0);
+  kp('Posts with numbers',rows.length);kp('Average impressions',avg(imp));kp('Followers',lastF?lastF.followers:null,el('small',null,gained?'+'+gained+' from these posts':''));
+  const best=rows.slice().sort((a,b)=>(n(b.impressions)||0)-(n(a.impressions)||0))[0];box.append(k);
+  if(best&&n(best.impressions)!=null)box.append(el('p','note','Best so far: '+best.title+' ('+(+best.impressions).toLocaleString('en-IE')+' impressions).'));
+  if(imp.length>=4){const h=Math.floor(imp.length/2),a1=avg(imp.slice(0,h)),a2=avg(imp.slice(-h));const ch=a1?Math.round((a2-a1)/a1*100):0;
+    box.append(el('p',null,'Your last '+h+' posts averaged '+a2.toLocaleString('en-IE')+' impressions, '+(ch>=0?'up ':'down ')+Math.abs(ch)+'% on your first '+h+'. '+(ch>=0?'It’s growing.':'Worth a rethink if this keeps up.')))}
+  else box.append(el('p','note','After four posts with numbers, this compares your latest posts with your first ones.'));
+  P.append(box);const chs=el('div','charts');chs.append(lineChart(rows,'impressions','Impressions per post','Posted '),lineChart(rows,'reactions','Reactions per post','Posted '));P.append(chs);
+  const tw=el('div','tablewrap');const tb=el('table');const th=el('tr');th.append(el('th',null,'Post'));LI_FIELDS.forEach(([,l])=>th.append(el('th',null,l.replace(/ \(.*\)| from this post/,''))));const thead=el('thead');thead.append(th);tb.append(thead);
+  const tbody=el('tbody');rows.slice().reverse().forEach(r=>{const tr=el('tr');const td=el('td',null,r.title);td.append(el('small',null,liDate(r.week)));tr.append(td);LI_FIELDS.forEach(([key])=>tr.append(el('td',null,r[key]==null?'–':(+r[key]).toLocaleString('en-IE'))));tbody.append(tr)});tb.append(tbody);tw.append(tb);P.append(tw);
+  const eb=el('div','bar');eb.append(btn('Export CSV','small',()=>{const cols=[['week','Posted'],['title','Post'],...LI_FIELDS,['note','Notes']];const lines=[cols.map(c=>csvCell(c[1])).join(',')];rows.forEach(r=>lines.push(cols.map(([k])=>csvCell(r[k])).join(',')));saveFiles([new File([lines.join('\n')],'KL-LinkedIn-posts-'+today+'.csv',{type:'text/csv'})],'LinkedIn numbers')}),btn('Back up','small',backup));P.append(eb)}
+$('lifile').onchange=async()=>{const f=$('lifile').files[0];$('lifile').value='';if(!f)return;let j;try{j=JSON.parse((await f.text()).trim())}catch(e){j=null}
+  const arr=j&&j.kind==='kl-linkedin-posts'&&Array.isArray(j.posts)?j.posts:j&&j.kind==='kl-social-plan'&&Array.isArray(j.linkedin)?j.linkedin:null;
+  if(!arr){toast('That isn’t the KL LinkedIn file');return}const r=await liImport(arr);renderLi();toast(r.add+' post'+(r.add===1?'':'s')+' added'+(r.upd?', '+r.upd+' updated':''))};
 
 /* ---------- loading the plan and videos ---------- */
 async function loadPlan(text){let j;try{j=JSON.parse(text.trim())}catch(e){return false}if(!j||j.kind!=='kl-social-plan'||!Array.isArray(j.calendar))return false;
+  if(Array.isArray(j.linkedin)&&j.linkedin.length)await liImport(j.linkedin);
   plan=j;await put('plan',plan);
   for(const p of ['ig','tt']){const seed=j.seed&&j.seed[p];if(seed&&seed.length){const have=new Set(an[p].map(r=>r.week));let add=0;seed.forEach(r=>{if(!have.has(r.week)){an[p].push(r);add++}});if(add)await put('an-'+p,an[p])}}
   return true}
@@ -332,8 +432,8 @@ $('planfile').onchange=async()=>{const f=$('planfile').files[0];$('planfile').va
 $('vidfiles').onchange=async()=>{const fs=[...$('vidfiles').files];$('vidfiles').value='';if(!fs.length||!plan)return;let ok=0;const miss=[];
   for(const f of fs){const s=stem(f.name);const it=plan.calendar.find(x=>x.file&&(x.file.toLowerCase()===f.name.toLowerCase()))||plan.calendar.find(x=>x.file&&stem(x.file)===s);if(it){await put('v-'+it.id,f);vids.add(it.id);ok++}else miss.push(f.name)}
   renderCal();toast(ok+' video'+(ok===1?'':'s')+' added'+(miss.length?'. '+miss.length+' not matched: add those on their day':''))};
-async function renderAll(){vids=new Set((await keys()).filter(k=>String(k).startsWith('v-')).map(k=>k.slice(2)));renderCal();renderPlan();const t=TABS.find(k=>$('t-'+k).getAttribute('aria-selected')==='true');if(t==='ig'||t==='tt')renderAn(t)}
-(async()=>{plan=(await get('plan'))||null;ticks=(await get('ticks'))||{};edits=(await get('edits'))||{};an.ig=(await get('an-ig'))||[];an.tt=(await get('an-tt'))||[];hidePosted=!!(await get('hidePosted'));
+async function renderAll(){vids=new Set((await keys()).filter(k=>String(k).startsWith('v-')).map(k=>k.slice(2)));renderCal();renderPlan();const t=TABS.find(k=>$('t-'+k).getAttribute('aria-selected')==='true');if(t==='ig'||t==='tt')renderAn(t);if(t==='li')renderLi()}
+(async()=>{plan=(await get('plan'))||null;ticks=(await get('ticks'))||{};edits=(await get('edits'))||{};an.ig=(await get('an-ig'))||[];an.tt=(await get('an-tt'))||[];hidePosted=!!(await get('hidePosted'));li.posts=(await get('li-posts'))||[];li.meta=(await get('li-meta'))||{};li.stats=(await get('li-stats'))||{};
   await renderAll();const h=location.hash.slice(1);if(TABS.includes(h))showTab(h);
   if(navigator.storage&&navigator.storage.persist)try{navigator.storage.persist()}catch(e){}})();
 </script>
