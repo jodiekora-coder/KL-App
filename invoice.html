@@ -92,7 +92,11 @@ details.card[open] summary::after{content:"–"}
 .log button{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 2px;cursor:pointer;color:var(--ink);font-variant-numeric:tabular-nums}
 .log b{font:600 14px var(--sans)}
 .log small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ed{display:grid;grid-template-columns:minmax(0,1fr) 92px 40px;gap:6px;align-items:center;margin-bottom:6px}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 150px 84px 40px;gap:6px;align-items:center;margin-bottom:6px}
+@media (max-width:600px){.ed{grid-template-columns:minmax(0,1fr) 84px 40px}.ed select{grid-column:1/-1;grid-row:2}}
+.ed select{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 6px;font:400 13px var(--sans);min-width:0;color:var(--ink)}
+.newsec{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.newsec input{flex:1 1 180px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:400 14px var(--sans);min-width:0;color:var(--ink)}
 .ed input{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:400 14px var(--sans);min-width:0;color:var(--ink)}
 .ed button{border:1px solid var(--line);background:transparent;border-radius:8px;height:36px;cursor:pointer;color:var(--muted)}
 textarea.code{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
@@ -486,13 +490,26 @@ let edItems=[];
 function renderSettings(){$('s-next').value=nextNo()}
 function renderEditor(keep){
   if(!keep)edItems=(cat?cat.items:[]).map(x=>({...x}));
-  $('editor').innerHTML=GROUPS.map(g=>`<h3 style="margin:14px 0 8px;font-size:18px">${esc(g.name)}</h3>`+
-    edItems.map((x,i)=>x.g!==g.id?'':`<div class="ed"><input data-en="${i}" value="${esc(x.n)}" aria-label="Item name"><input data-ep="${i}" inputmode="decimal" value="${r2(x.p)}" aria-label="Price in euro"><button data-ex="${i}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('')+
-    `<button class="btn small" data-eadd="${g.id}">+ Add to ${esc(g.name.toLowerCase())}</button>`).join('');
+  $('editor').innerHTML=GROUPS.map(g=>{const secs=secsOf(g.id);
+    const opts=cur=>secs.map(t=>`<option value="${esc(t)}"${t===cur?' selected':''}>${esc(t||'No section')}</option>`).join('');
+    return `<h3 style="margin:18px 0 4px;font-size:18px">${esc(g.name)}</h3>`+
+    secs.map(t=>`<div class="sec" style="margin-top:12px">${esc(t||'No section')}</div>`+
+      edItems.map((x,i)=>x.g!==g.id||x.s!==t?'':`<div class="ed"><input data-en="${i}" value="${esc(x.n)}" aria-label="Item name"><select data-esel="${i}" aria-label="Section">${opts(x.s)}</select><input data-ep="${i}" inputmode="decimal" value="${r2(x.p)}" aria-label="Price in euro"><button data-ex="${i}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('')+
+      `<button class="btn small" data-eadd="${g.id}" data-esec="${esc(t)}">+ Add to ${esc(t||g.name.toLowerCase())}</button>`).join('')+
+    `<div class="newsec"><input data-ens="${g.id}" placeholder="New section, for example: Eye care" aria-label="New section name in ${esc(g.name.toLowerCase())}"><button class="btn small" data-enew="${g.id}">+ New section</button></div>`}).join('');
 }
+// sections of a group, in the order they appear
+function secsOf(g){const out=[];edItems.forEach(x=>{if(x.g===g&&!out.includes(x.s))out.push(x.s)});return out}
+// put an item next to the others in its section, so sections stay together
+function insertItem(it){let j=-1;edItems.forEach((x,k)=>{if(x.g===it.g&&x.s===it.s)j=k});
+  if(j<0)edItems.forEach((x,k)=>{if(x.g===it.g)j=k});
+  if(j<0){const gi=GROUPS.findIndex(g=>g.id===it.g);edItems.forEach((x,k)=>{if(GROUPS.findIndex(g=>g.id===x.g)<gi)j=k})}
+  edItems.splice(j+1,0,it);return j+1}
+function focusItem(i){const el=document.querySelector(`[data-en="${i}"]`);el&&el.focus()}
 function collectEditor(){
   document.querySelectorAll('[data-en]').forEach(el=>{edItems[+el.dataset.en].n=el.value.trim()});
   document.querySelectorAll('[data-ep]').forEach(el=>{edItems[+el.dataset.ep].p=parseFloat(el.value.replace(',','.'))||0});
+  document.querySelectorAll('[data-esel]').forEach(el=>{edItems[+el.dataset.esel].s=el.value});
 }
 function setCat(c){cat=c;put(K.cat,cat);$('setup').hidden=true;$('maker').hidden=false;renderAll();renderEditor()}
 
@@ -517,12 +534,15 @@ document.addEventListener('click',e=>{
     setV(+b.dataset.disc);saveDraft();renderLines();return}
   if(b.dataset.log!=null){const en=log[+b.dataset.log];draft={...en,lines:en.lines.map(l=>({...l}))};saveDraft();renderAll();showDone(en);return}
   if(b.dataset.ex!=null){collectEditor();edItems.splice(+b.dataset.ex,1);renderEditor(true);return}
-  if(b.dataset.eadd){collectEditor();edItems.push({g:b.dataset.eadd,s:'',n:'',p:0});renderEditor(true);const all=[...document.querySelectorAll('[data-en]')].filter(el=>edItems[+el.dataset.en].g===b.dataset.eadd);all.length&&all[all.length-1].focus();return}
+  if(b.dataset.eadd){collectEditor();const i=insertItem({g:b.dataset.eadd,s:b.dataset.esec||'',n:'',p:0});renderEditor(true);focusItem(i);return}
+  if(b.dataset.enew){collectEditor();const box=document.querySelector(`[data-ens="${b.dataset.enew}"]`);const t=(box&&box.value||'').trim();if(!t){toast('Type a name for the new section first');box&&box.focus();return}
+    const i=insertItem({g:b.dataset.enew,s:t,n:'',p:0});renderEditor(true);focusItem(i);return}
 });
 // the editor works on a copy until Save; opening settings starts from the saved list
 $('set-card').addEventListener('toggle',()=>{if($('set-card').open)renderEditor()});
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.dataset&&el.dataset.esel!=null){collectEditor();const it=edItems.splice(+el.dataset.esel,1)[0];insertItem(it);renderEditor(true);return}
   if(el.dataset&&el.dataset.price!=null){const v=parseFloat(el.value.replace(',','.'));if(!isNaN(v)&&v>=0){draft.lines[+el.dataset.price].p=r2(v)}saveDraft();renderAll()}
 });
 $('d-inv').addEventListener('change',()=>{draft.inv=$('d-inv').value||today();saveDraft();renderLines()});
