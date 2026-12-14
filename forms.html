@@ -110,7 +110,7 @@ textarea{resize:vertical;min-height:90px;font:400 16px/1.45 var(--sans)}
 </style><script src="dictate.js"></script></head><body>
 <div class="wrap">
 <header>
-  <div><div class="eyebrow">Kora Lawler Aesthetics · clinic only · <span>version 27</span></div>
+  <div><div class="eyebrow">Kora Lawler Aesthetics · clinic only · <span>version 32</span></div>
   <h1>Treatment <em>forms</em></h1></div>
   <div class="chips" id="treatments" role="group" aria-label="Treatment"></div>
 </header>
@@ -238,16 +238,30 @@ const TREATMENTS={
  boosters:{name:'Skin boosters',
   docs:[
    {t:'Aftercare sheet',d:'Restylane skin booster aftercare',files:[['A4 PDF','forms/skin-boosters/KL-Restylane-skin-booster-aftercare-A4.pdf'],['Phone image','forms/skin-boosters/KL-Restylane-skin-booster-aftercare-phone.jpg']]},
-   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/skin-boosters/KL-consent-skin-boosters-A4.pdf']]}]},
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/skin-boosters/KL-consent-skin-boosters-A4.pdf']]},
+   {t:'Contraindication checklist',d:'Go through with the client; record any YES in Clever Clinic notes',files:[['A4 PDF','forms/skin-boosters/KL-checklist-skin-boosters-A4.pdf']]}]},
+ polynucleotides:{name:'Polynucleotides',
+  docs:[
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/polynucleotides/KL-consent-polynucleotides-A4.pdf']]},
+   {t:'Contraindication checklist',d:'Go through with the client; record any YES in Clever Clinic notes',files:[['A4 PDF','forms/polynucleotides/KL-checklist-polynucleotides-A4.pdf']]}]},
  antiwrinkle:{name:'Anti-wrinkle',
   docs:[
    {t:'Aftercare sheet',d:'For the client on the day of treatment',files:[['A4 PDF','forms/anti-wrinkle/KL-anti-wrinkle-aftercare-A4.pdf'],['Phone image','forms/anti-wrinkle/KL-anti-wrinkle-aftercare-phone.jpg']]},
    {t:'Information leaflet',d:'Private handout, given after the consultation',files:[['A4 PDF','private:KL-anti-wrinkle-leaflet-A4.pdf'],['Phone image','private:KL-anti-wrinkle-leaflet-phone.jpg']]},
-   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','private:KL-consent-anti-wrinkle-A4.pdf']]}]},
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','private:KL-consent-anti-wrinkle-A4.pdf']]},
+   {t:'Contraindication checklist',d:'Go through with the client; record any YES in Clever Clinic notes',files:[['A4 PDF','private:KL-checklist-anti-wrinkle-A4.pdf']]}]},
+ filler:{name:'Dermal filler',
+  docs:[
+   {t:'Contraindication checklist',d:'Go through with the client; record any YES in Clever Clinic notes',files:[['A4 PDF','private:KL-checklist-dermal-filler-A4.pdf']]}]},
+ hyaluronidase:{name:'Hyaluronidase',
+  docs:[
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','private:KL-consent-hyaluronidase-A4.pdf']]},
+   {t:'Contraindication checklist',d:'Go through with the client; record any YES in Clever Clinic notes',files:[['A4 PDF','private:KL-checklist-hyaluronidase-A4.pdf']]}]},
  skinconsult:{name:'Skin consultation',
   docs:[
    {t:'After your skin consultation',d:'Private take-home sheet',files:[['A4 PDF','private:KL-skin-consultation-aftercare-A4.pdf'],['Phone image','private:KL-skin-consultation-aftercare-phone.jpg']]},
-   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/skin-consultation/KL-consent-skin-consultation-A4.pdf']]}]}};
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/skin-consultation/KL-consent-skin-consultation-A4.pdf']]},
+   {t:'Safety checklist',d:'Choosing safe products for the routine',files:[['A4 PDF','forms/skin-consultation/KL-checklist-skin-consultation-A4.pdf']]}]}};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
