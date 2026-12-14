@@ -72,6 +72,12 @@ button,select,input,textarea{font:inherit;color:inherit}
 .disc{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .disc button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer;color:var(--ink);min-height:34px}
 .disc button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.disc .mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
+.disc .mode button{border:0;min-height:30px;padding:4px 12px}
+.gift{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer;color:var(--ink);min-height:36px}
+.gift[aria-pressed="true"]{background:var(--gold);color:#00166F;border-color:var(--gold)}
+.line .amt s{color:var(--muted);font-weight:500;margin-right:6px}
+.line .tag{display:inline-block;margin-left:6px;background:var(--chip);color:var(--goldtext);border-radius:999px;padding:1px 8px;font:600 11px var(--sans);letter-spacing:.04em;vertical-align:1px}
 .kindsel{display:flex;gap:6px;flex-wrap:wrap}
 .kindsel button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;font:600 14px var(--sans);cursor:pointer;color:var(--ink);min-height:38px}
 .kindsel button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -125,6 +131,9 @@ textarea.code{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monosp
 .sheet .tr.th{font-size:10px;letter-spacing:2px;font-weight:600;color:#3A4472;padding:0 0 7px;border-bottom:1.5px solid #FFC035}
 .sheet .tr.tight{padding:6px 0;font-size:12px}
 .sheet .tr.tighter{padding:3px 0;font-size:11px}
+.sheet .gtag{display:inline-block;margin-left:8px;border:1px solid #FFC035;color:#8A6400;border-radius:999px;padding:0 7px;font-size:9px;letter-spacing:1.5px;font-weight:600;vertical-align:1px}
+.sheet .tr s{color:#8A8FAE;font-weight:400;margin-right:6px}
+.sheet .gnote{margin:10px 56px 0;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:14px;color:#3A4472}
 .sheet .c{text-align:center}.sheet .r{text-align:right}.sheet .b{font-weight:600}
 .sheet .sum{margin:18px 56px 0;align-self:flex-end;width:300px;display:flex;flex-direction:column;gap:7px;font-size:12.5px}
 .sheet .sum div{display:flex;justify-content:space-between;gap:12px}
@@ -295,7 +304,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const longDate=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return d+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][m-1]+' '+y};
 function nextNo(){return Number(get(K.next,FIRST_NO))||FIRST_NO}
 function fmtNo(n,dateStr){const y=(dateStr||today()).slice(0,4);return 'KL-'+y+'-'+String(n).padStart(4,'0')}
-function blankDraft(){return {lines:[],disc:0,inv:today(),sup:today(),no:null,kind:'invoice',paidOn:today(),method:'Card'}}
+function blankDraft(){return {lines:[],disc:0,discType:'pct',discEur:0,inv:today(),sup:today(),no:null,kind:'invoice',paidOn:today(),method:'Card'}}
 const isRec=d=>d&&d.kind==='receipt';
 const docName=d=>isRec(d)?'Receipt':'Invoice';
 function saveDraft(){put(K.draft,draft)}
@@ -329,26 +338,38 @@ function renderItems(){
   $('itemlist').innerHTML=html;
 }
 function addLine(n,p,g){
-  const ex=draft.lines.find(l=>l.n===n&&l.p===p);
+  const ex=draft.lines.find(l=>l.n===n&&l.p===p&&!l.gift);
   if(ex)ex.q++;else draft.lines.push({n,q:1,p,g});
   saveDraft();renderAll();
 }
 
 /* ---------- current invoice ---------- */
-function totals(d){const sub=r2(d.lines.reduce((a,l)=>a+l.q*l.p,0));const off=r2(sub*(d.disc||0)/100);return {sub,off,total:r2(sub-off)}}
+// gifted lines show their price, then come off in full; the discount only applies to what is paid for
+const isEur=d=>d&&d.discType==='eur';
+function totals(d){
+  const sub=r2(d.lines.reduce((a,l)=>a+l.q*l.p,0));
+  const gift=r2(d.lines.filter(l=>l.gift).reduce((a,l)=>a+l.q*l.p,0));
+  const base=r2(sub-gift);
+  const off=isEur(d)?r2(Math.min(base,Math.max(0,d.discEur||0))):r2(base*(d.disc||0)/100);
+  return {sub,gift,off,total:r2(base-off)}}
+function hasDisc(d){return isEur(d)?(d.discEur||0)>0:(d.disc||0)>0}
+function discLabel(d){return isEur(d)?'Discount':'Discount ('+d.disc+'%)'}
+function giftLabel(d){const n=d.lines.filter(l=>l.gift).reduce((a,l)=>a+l.q,0);return n>1?'Gifted items':'Gifted item'}
 function renderLines(){
   $('side-h').textContent=draft.no?('Fixing '+fmtNo(draft.no,draft.inv)):(isRec(draft)?'This receipt':'This invoice');
   document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String((draft.kind||'invoice')===b.dataset.kind)));
   $('paid-row').hidden=!isRec(draft);$('d-paid').value=draft.paidOn||draft.inv||today();$('d-method').value=draft.method||'Card';
   if(!draft.lines.length){$('lines').innerHTML='<div class="empty">Tap items on the left to add them.</div>'}
-  else $('lines').innerHTML=draft.lines.map((l,i)=>`<div class="line"><div class="nm">${esc(l.n)}</div><div class="amt">${eur(l.q*l.p)}</div>
+  else $('lines').innerHTML=draft.lines.map((l,i)=>`<div class="line"><div class="nm">${esc(l.n)}${l.gift?'<span class="tag">Gifted</span>':''}</div><div class="amt">${l.gift?`<s>${eur(l.q*l.p)}</s>${eur(0)}`:eur(l.q*l.p)}</div>
     <div class="ctl"><span class="step"><button data-dec="${i}" aria-label="One less">−</button><output>${l.q}</output><button data-inc="${i}" aria-label="One more">+</button></span>
     <label class="price">€<input data-price="${i}" inputmode="decimal" value="${r2(l.p).toFixed(2)}" aria-label="Unit price"></label>
+    <button class="gift" data-gift="${i}" aria-pressed="${!!l.gift}">${l.gift?'🎁 Gifted':'Gift it'}</button>
     <button class="x" data-del="${i}">Remove</button></div></div>`).join('');
   const t=totals(draft);
-  $('tot').innerHTML=`<div><span>Subtotal</span><span>${eur(t.sub)}</span></div>`+(draft.disc?`<div><span>Discount (${draft.disc}%)</span><span>−${eur(t.off)}</span></div>`:'')+`<div class="hint"><span>VAT</span><span>Not charged</span></div><div class="big"><span>${isRec(draft)?'Total paid':'Total due'}</span><span>${eur(t.total)}</span></div>`;
-  const opts=[0,10,15,20];const isCustom=!opts.includes(draft.disc);
-  document.querySelector('.disc').innerHTML='<span class="hint">Discount</span>'+opts.map(o=>`<button data-disc="${o}" aria-pressed="${draft.disc===o}">${o?o+'%':'None'}</button>`).join('')+`<button data-disc="other" aria-pressed="${isCustom}">${isCustom?draft.disc+'%':'Other'}</button>`;
+  $('tot').innerHTML=`<div><span>Subtotal</span><span>${eur(t.sub)}</span></div>`+(t.gift?`<div><span>${giftLabel(draft)} (free)</span><span>−${eur(t.gift)}</span></div>`:'')+(hasDisc(draft)?`<div><span>${discLabel(draft)}</span><span>−${eur(t.off)}</span></div>`:'')+`<div class="hint"><span>VAT</span><span>Not charged</span></div><div class="big"><span>${isRec(draft)?'Total paid':'Total due'}</span><span>${eur(t.total)}</span></div>`;
+  const eurMode=isEur(draft);const cur=eurMode?(draft.discEur||0):(draft.disc||0);
+  const opts=eurMode?[0,5,10,20]:[0,10,15,20];const isCustom=!opts.includes(cur);const show=v=>eurMode?eurShort(v):v+'%';
+  document.querySelector('.disc').innerHTML=`<span class="hint">Discount</span><span class="mode" role="group" aria-label="Discount as"><button data-dmode="pct" aria-pressed="${!eurMode}">%</button><button data-dmode="eur" aria-pressed="${eurMode}">€</button></span>`+opts.map(o=>`<button data-disc="${o}" aria-pressed="${cur===o}">${o?show(o):'None'}</button>`).join('')+`<button data-disc="other" aria-pressed="${isCustom}">${isCustom?show(cur):'Other'}</button>`;
   $('d-inv').value=draft.inv;$('d-sup').value=draft.sup;
   $('make').disabled=!draft.lines.length;
   $('make').textContent=draft.no?'Save changes':(isRec(draft)?'Create receipt':'Create invoice');
@@ -360,7 +381,8 @@ function renderAll(){renderItems();renderLines()}
 function billedLine(d){const gs=new Set(d.lines.map(l=>l.g));const t=gs.has('proc')||gs.has('aes'),s=gs.has('skin');return t&&s?'In-clinic treatment and skincare':t?'In-clinic treatment':s?'In-clinic skincare purchase':'In-clinic purchase'}
 function sheetHTML(d){
   const t=totals(d);const no=fmtNo(d.no,d.inv);const rec=isRec(d);const tight=d.lines.length>14?' tighter':d.lines.length>7?' tight':'';
-  const rows=d.lines.map(l=>`<div class="tr${tight}"><span>${esc(l.n)}</span><span class="c">${l.q}</span><span class="r">${eur(l.p)}</span><span class="r b">${eur(l.q*l.p)}</span></div>`).join('');
+  const rows=d.lines.map(l=>`<div class="tr${tight}"><span>${esc(l.n)}${l.gift?'<span class="gtag">GIFTED</span>':''}</span><span class="c">${l.q}</span><span class="r">${eur(l.p)}</span><span class="r b">${l.gift?`<s>${eur(l.q*l.p)}</s>${eur(0)}`:eur(l.q*l.p)}</span></div>`).join('');
+  const gnote=t.gift?`<div class="gnote">Items marked gifted were given free of charge, with our compliments.</div>`:'';
   return `<div class="sheet">
 <div class="hd"><img src="inv/logo.png" alt="Kora Lawler Aesthetics"><div class="ttl"><div>${docName(d)}</div><div>KORA LAWLER AESTHETICS</div></div></div>
 <div class="cols">
@@ -368,8 +390,8 @@ function sheetHTML(d){
 <div class="col"><h4>BILLED TO</h4><div class="nm">Client</div><div>${billedLine(d)}</div></div>
 <div class="col" style="gap:5px"><h4 style="margin-bottom:3px">${rec?'RECEIPT DETAILS':'INVOICE DETAILS'}</h4><div class="kv"><span class="mut">${rec?'Receipt no.':'Invoice no.'}</span><span class="b">${no}</span></div><div class="kv"><span class="mut">${rec?'Date':'Invoice date'}</span><span>${longDate(d.inv)}</span></div><div class="kv"><span class="mut">Date of supply</span><span>${longDate(d.sup)}</span></div>${rec?`<div class="kv"><span class="mut">Paid on</span><span>${longDate(d.paidOn||d.inv)}</span></div><div class="kv"><span class="mut">Paid by</span><span>${esc(d.method||'Card')}</span></div>`:'<div class="kv"><span class="mut">Payment due</span><span>On receipt</span></div>'}</div>
 </div>
-<div class="tbl"><div class="tr th"><span>DESCRIPTION</span><span class="c">QTY</span><span class="r">UNIT PRICE</span><span class="r">AMOUNT</span></div>${rows}</div>
-<div class="sum"><div><span>Subtotal</span><span>${eur(t.sub)}</span></div>${d.disc?`<div><span>Discount (${d.disc}%)</span><span>−${eur(t.off)}</span></div>`:''}<div class="vat"><span>VAT</span><span>Not charged</span></div>${rec?`<div class="due"><span>Total paid</span><span>${eur(t.total)}</span></div><div><span>Balance due</span><span>${eur(0)}</span></div>`:`<div class="due"><span>Total due</span><span>${eur(t.total)}</span></div>`}</div>
+<div class="tbl"><div class="tr th"><span>DESCRIPTION</span><span class="c">QTY</span><span class="r">UNIT PRICE</span><span class="r">AMOUNT</span></div>${rows}</div>${gnote}
+<div class="sum"><div><span>Subtotal</span><span>${eur(t.sub)}</span></div>${t.gift?`<div><span>${giftLabel(d)} (free)</span><span>−${eur(t.gift)}</span></div>`:''}${hasDisc(d)?`<div><span>${discLabel(d)}</span><span>−${eur(t.off)}</span></div>`:''}<div class="vat"><span>VAT</span><span>Not charged</span></div>${rec?`<div class="due"><span>Total paid</span><span>${eur(t.total)}</span></div><div><span>Balance due</span><span>${eur(0)}</span></div>`:`<div class="due"><span>Total due</span><span>${eur(t.total)}</span></div>`}</div>
 <div style="flex-grow:1"></div>
 ${rec?`<div class="band"><div><span class="k">AMOUNT PAID</span><span class="amt">${eur(t.total)}</span><span class="sm">Paid in full in clinic${d.method&&d.method!=='Other'?' by '+esc(d.method.toLowerCase()):''} on ${longDate(d.paidOn||d.inv)}. Nothing more to pay.</span></div><div style="justify-content:center"><span class="k">PAYMENT STATUS</span><span class="it">Paid. Thank you.</span></div></div>`:`<div class="band"><div><span class="k">AMOUNT DUE</span><span class="amt">${eur(t.total)}</span><span class="sm">Payable on receipt. Please quote the invoice number as your reference.</span></div><div style="justify-content:center"><span class="k">PAYMENT DETAILS</span><span class="it">Payment details will be sent separately.</span></div></div>`}
 <div class="ft"><div>Thank you for choosing Kora Lawler Aesthetics.</div><div>Kora Lawler Aesthetics is a trading name of The Kora Lawler Clinic Limited, registered in Ireland, company no. 809995.</div><div>The company is not registered for VAT. No VAT has been charged on this ${rec?'receipt':'invoice'}.</div><div>Unit 20, Groody Neighbourhood Centre, Castletroy, Limerick V94 K588 · +353 85 183 3428 · thekoralawlerclinic.ie</div></div>
@@ -391,7 +413,7 @@ function createInvoice(){
   if(!draft.lines.length)return;
   const editing=!!draft.no;
   const no=editing?draft.no:nextNo();
-  const entry={no,inv:draft.inv||today(),sup:draft.sup||draft.inv||today(),lines:draft.lines.map(l=>({...l})),disc:draft.disc||0,at:new Date().toISOString(),kind:draft.kind||'invoice',paidOn:isRec(draft)?(draft.paidOn||draft.inv||today()):null,method:isRec(draft)?(draft.method||'Card'):null};
+  const entry={no,inv:draft.inv||today(),sup:draft.sup||draft.inv||today(),lines:draft.lines.map(l=>({...l})),disc:draft.disc||0,discType:isEur(draft)?'eur':'pct',discEur:draft.discEur||0,at:new Date().toISOString(),kind:draft.kind||'invoice',paidOn:isRec(draft)?(draft.paidOn||draft.inv||today()):null,method:isRec(draft)?(draft.method||'Card'):null};
   entry.total=totals(entry).total;
   const i=log.findIndex(e=>e.no===no);
   if(i>=0)log[i]=entry;else log.unshift(entry);
@@ -482,10 +504,17 @@ document.addEventListener('click',e=>{
   if(b.dataset.inc!=null){draft.lines[+b.dataset.inc].q++;saveDraft();renderAll();return}
   if(b.dataset.dec!=null){const l=draft.lines[+b.dataset.dec];l.q--;if(l.q<1)draft.lines.splice(+b.dataset.dec,1);saveDraft();renderAll();return}
   if(b.dataset.del!=null){draft.lines.splice(+b.dataset.del,1);saveDraft();renderAll();return}
-  if(b.dataset.disc!=null){
-    if(b.dataset.disc==='other'){const box=document.createElement('input');box.inputMode='decimal';box.placeholder='%';box.style.cssText='width:64px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:var(--field);color:var(--ink)';box.setAttribute('aria-label','Discount percent');b.replaceWith(box);box.focus();
-      const done=()=>{const v=Math.max(0,Math.min(100,parseFloat(box.value.replace(',','.'))||0));draft.disc=v;saveDraft();renderLines()};box.addEventListener('change',done);box.addEventListener('blur',done);return}
-    draft.disc=+b.dataset.disc;saveDraft();renderLines();return}
+  if(b.dataset.gift!=null){const l=draft.lines[+b.dataset.gift];l.gift=!l.gift;
+    // merge with a matching line of the same kind so one item never shows twice
+    const i=+b.dataset.gift,j=draft.lines.findIndex((m,k)=>k!==i&&m.n===l.n&&m.p===l.p&&!!m.gift===!!l.gift);
+    if(j>=0){draft.lines[j].q+=l.q;draft.lines.splice(i,1)}
+    saveDraft();renderAll();return}
+  if(b.dataset.dmode){draft.discType=b.dataset.dmode;saveDraft();renderLines();return}
+  if(b.dataset.disc!=null){const eurMode=isEur(draft);
+    const setV=v=>{if(eurMode){draft.discEur=r2(Math.max(0,v));draft.disc=0}else{draft.disc=Math.max(0,Math.min(100,v));draft.discEur=0}};
+    if(b.dataset.disc==='other'){const box=document.createElement('input');box.inputMode='decimal';box.placeholder=eurMode?'€':'%';box.style.cssText='width:72px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:var(--field);color:var(--ink)';box.setAttribute('aria-label',eurMode?'Discount in euro':'Discount percent');b.replaceWith(box);box.focus();
+      let fired=false;const done=()=>{if(fired)return;fired=true;setV(parseFloat(box.value.replace(',','.').replace('€',''))||0);saveDraft();renderLines()};box.addEventListener('change',done);box.addEventListener('blur',done);return}
+    setV(+b.dataset.disc);saveDraft();renderLines();return}
   if(b.dataset.log!=null){const en=log[+b.dataset.log];draft={...en,lines:en.lines.map(l=>({...l}))};saveDraft();renderAll();showDone(en);return}
   if(b.dataset.ex!=null){collectEditor();edItems.splice(+b.dataset.ex,1);renderEditor(true);return}
   if(b.dataset.eadd){collectEditor();edItems.push({g:b.dataset.eadd,s:'',n:'',p:0});renderEditor(true);const all=[...document.querySelectorAll('[data-en]')].filter(el=>edItems[+el.dataset.en].g===b.dataset.eadd);all.length&&all[all.length-1].focus();return}
