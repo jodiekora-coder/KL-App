@@ -110,7 +110,7 @@ textarea{resize:vertical;min-height:90px;font:400 16px/1.45 var(--sans)}
 </style><script src="dictate.js"></script></head><body>
 <div class="wrap">
 <header>
-  <div><div class="eyebrow">Kora Lawler Aesthetics · clinic only · <span>version 27</span></div>
+  <div><div class="eyebrow">Kora Lawler Aesthetics · clinic only · <span>version 34</span></div>
   <h1>Treatment <em>forms</em></h1></div>
   <div class="chips" id="treatments" role="group" aria-label="Treatment"></div>
 </header>
@@ -124,7 +124,7 @@ textarea{resize:vertical;min-height:90px;font:400 16px/1.45 var(--sans)}
   <div class="sect-h"><h2 id="h-docs">Documents</h2><small>open, print or send</small></div>
   <div class="docs" id="docs"></div>
   <p class="hint">Tap <b>Send</b> to share by WhatsApp, Mail or AirDrop, or to save to Files.</p>
-  <div id="private-box" class="alert" hidden><b>🔒 Private handouts</b> are kept on this iPad only, never online, because they name prescription medicines. Add them once from Files: <label class="btn small primary" style="margin-left:6px">Add from Files<input type="file" id="priv-in" accept="application/pdf,image/*" multiple hidden></label></div>
+  <div id="private-box" class="alert" hidden><b>🔒 Private handouts</b> are kept on this iPad only, never online, because they name prescription medicines. Add them once from Files (the single <b>KL-private-forms.klforms</b> file adds them all): <label class="btn small primary" style="margin-left:6px">Add from Files<input type="file" id="priv-in" accept="application/pdf,image/*,.klforms,application/json" multiple hidden></label></div>
 </section>
 
 <div id="check-wrap" style="display:grid;gap:16px">
@@ -179,11 +179,20 @@ textarea{resize:vertical;min-height:90px;font:400 16px/1.45 var(--sans)}
 'use strict';
 /* ================= Treatments. To add another treatment, add an entry here and its files under forms/. ================= */
 const TREATMENTS={
+ antiwrinkle:{name:'Anti-wrinkle',
+  docs:[
+   {t:'Information leaflet',d:'Private handout, given after the consultation',files:[['A4 PDF','private:KL-anti-wrinkle-leaflet-A4.pdf'],['Phone image','private:KL-anti-wrinkle-leaflet-phone.jpg']]},
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','private:KL-consent-anti-wrinkle-A4.pdf']]},
+   {t:'Aftercare sheet',d:'For the client on the day of treatment',files:[['A4 PDF','forms/anti-wrinkle/KL-anti-wrinkle-aftercare-A4.pdf'],['Phone image','forms/anti-wrinkle/KL-anti-wrinkle-aftercare-phone.jpg']]},
+   {t:'Suitability checklist',d:'Go through with the client; record any YES in Clever Clinic notes',files:[['A4 PDF','private:KL-checklist-anti-wrinkle-A4.pdf']]}]},
+ filler:{name:'Dermal filler',
+  docs:[
+   {t:'Suitability checklist',d:'Go through with the client; record any YES in Clever Clinic notes',files:[['A4 PDF','private:KL-checklist-dermal-filler-A4.pdf']]}]},
  skinpen:{name:'SkinPen',full:'SkinPen<sup>®</sup>',
   docs:[
-   {t:'Aftercare sheet',d:'For the client after every session',files:[['A4 PDF','forms/skinpen/KL-SkinPen-aftercare-A4.pdf'],['Phone image','forms/skinpen/KL-SkinPen-aftercare-phone.jpg']]},
    {t:'Information leaflet',d:'Before booking or at the consultation',files:[['A4 PDF','forms/skinpen/KL-SkinPen-information-leaflet-A4.pdf'],['Phone image','forms/skinpen/KL-SkinPen-information-leaflet-phone.jpg']]},
    {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/skinpen/KL-SkinPen-consent-form-A4.pdf']]},
+   {t:'Aftercare sheet',d:'For the client after every session',files:[['A4 PDF','forms/skinpen/KL-SkinPen-aftercare-A4.pdf'],['Phone image','forms/skinpen/KL-SkinPen-aftercare-phone.jpg']]},
    {t:'Blank suitability checklist',d:'Paper copy, if ever needed',files:[['A4 PDF','forms/skinpen/KL-SkinPen-suitability-checklist-A4.pdf']]}],
   check:{
    title:'SkinPen<sup>®</sup> suitability checklist',
@@ -237,17 +246,28 @@ const TREATMENTS={
    outcomes:['Suitable','Suitable with changes','Not suitable today','Refer to GP or dermatologist']}},
  boosters:{name:'Skin boosters',
   docs:[
+   {t:'Information leaflet',d:'Restylane skin booster: your guide',files:[['A4 PDF','forms/skin-boosters/KL-skin-booster-information-leaflet-A4.pdf'],['Phone image','forms/skin-boosters/KL-skin-booster-information-leaflet-phone.jpg']]},
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/skin-boosters/KL-consent-skin-boosters-A4.pdf']]},
    {t:'Aftercare sheet',d:'Restylane skin booster aftercare',files:[['A4 PDF','forms/skin-boosters/KL-Restylane-skin-booster-aftercare-A4.pdf'],['Phone image','forms/skin-boosters/KL-Restylane-skin-booster-aftercare-phone.jpg']]},
-   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/skin-boosters/KL-consent-skin-boosters-A4.pdf']]}]},
- antiwrinkle:{name:'Anti-wrinkle',
+   {t:'Suitability checklist',d:'Go through with the client; record any YES in Clever Clinic notes',files:[['A4 PDF','forms/skin-boosters/KL-checklist-skin-boosters-A4.pdf']]}]},
+ polynucleotides:{name:'Polynucleotides',
   docs:[
-   {t:'Aftercare sheet',d:'For the client on the day of treatment',files:[['A4 PDF','forms/anti-wrinkle/KL-anti-wrinkle-aftercare-A4.pdf'],['Phone image','forms/anti-wrinkle/KL-anti-wrinkle-aftercare-phone.jpg']]},
-   {t:'Information leaflet',d:'Private handout, given after the consultation',files:[['A4 PDF','private:KL-anti-wrinkle-leaflet-A4.pdf'],['Phone image','private:KL-anti-wrinkle-leaflet-phone.jpg']]},
-   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','private:KL-consent-anti-wrinkle-A4.pdf']]}]},
+   {t:'Information leaflet and aftercare',d:'Polynucleotides: your guide, with full aftercare',files:[['A4 PDF','forms/polynucleotides/KL-polynucleotides-information-leaflet-A4.pdf'],['Phone image','forms/polynucleotides/KL-polynucleotides-information-leaflet-phone.jpg']]},
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/polynucleotides/KL-consent-polynucleotides-A4.pdf']]},
+   {t:'Suitability checklist',d:'Go through with the client; record any YES in Clever Clinic notes',files:[['A4 PDF','forms/polynucleotides/KL-checklist-polynucleotides-A4.pdf']]}]},
+ hyaluronidase:{name:'Hyaluronidase',
+  docs:[
+   {t:'Information leaflet and aftercare',d:'Private handout to read at home before deciding',files:[['A4 PDF','private:KL-hyaluronidase-information-leaflet-A4.pdf'],['Phone image','private:KL-hyaluronidase-information-leaflet-phone.jpg']]},
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','private:KL-consent-hyaluronidase-A4.pdf']]},
+   {t:'Suitability checklist',d:'Go through with the client; record any YES in Clever Clinic notes',files:[['A4 PDF','private:KL-checklist-hyaluronidase-A4.pdf']]}]},
+ complications:{name:'Complications',
+  docs:[
+   {t:'Looking after a lump at home',d:'After a skin booster review: the 5, 5, 5 massage plan and when to ring',files:[['A4 PDF','private:KL-skin-booster-bumps-leaflet-A4.pdf'],['Phone image','private:KL-skin-booster-bumps-leaflet-phone.jpg']]}]},
  skinconsult:{name:'Skin consultation',
   docs:[
    {t:'After your skin consultation',d:'Private take-home sheet',files:[['A4 PDF','private:KL-skin-consultation-aftercare-A4.pdf'],['Phone image','private:KL-skin-consultation-aftercare-phone.jpg']]},
-   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/skin-consultation/KL-consent-skin-consultation-A4.pdf']]}]}};
+   {t:'Consent form',d:'Signed in Clever Clinic',files:[['A4 PDF','forms/skin-consultation/KL-consent-skin-consultation-A4.pdf']]},
+   {t:'Safety checklist',d:'Choosing safe products for the routine',files:[['A4 PDF','forms/skin-consultation/KL-checklist-skin-consultation-A4.pdf']]}]}};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -258,7 +278,7 @@ const longDate=iso=>{if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);
 const shortDate=iso=>{if(!iso)return '';const [y,m,d]=iso.split('-');return d+'/'+m+'/'+y};
 const plain=h=>h.replace(/<sup>®<\/sup>/g,'®').replace(/<[^>]+>/g,'');
 const KEEP_MS=3*24*3600*1000;
-let tk=localStorage.getItem('kl-forms-treatment')||'skinpen';if(!TREATMENTS[tk])tk='skinpen';
+let tk=localStorage.getItem('kl-forms-treatment')||'antiwrinkle';if(!TREATMENTS[tk])tk='antiwrinkle';
 const T=()=>TREATMENTS[tk],C=()=>T().check||null;
 
 /* ---------- state: IndexedDB on this device only ---------- */
@@ -298,8 +318,13 @@ function renderDocs(){const docs=T().docs;let needPriv=false;
 $('priv-in').onchange=async e=>{const files=[...e.target.files];e.target.value='';const wanted=new Set();
   for(const t of Object.values(TREATMENTS))for(const d of t.docs)for(const f of d.files)if(f[1].startsWith('private:'))wanted.add(f[1].slice(8));
   let added=0,skipped=[];
-  for(const f of files){const base=f.name.replace(/ \(\d+\)(?=\.\w+$)/,'');if(!wanted.has(base)){skipped.push(f.name);continue}
-    const blob=new Blob([await f.arrayBuffer()],{type:f.type});try{await idb('readwrite',st=>st.put(blob,'file:'+base));PRIV.set(base,blob);added++}catch(err){skipped.push(f.name)}}
+  const put=async(base,blob,label)=>{if(!wanted.has(base)){skipped.push(label);return}try{await idb('readwrite',st=>st.put(blob,'file:'+base));PRIV.set(base,blob);added++}catch(err){skipped.push(label)}};
+  for(const f of files){
+    if(/\.(klforms|json)$/i.test(f.name)){ /* one private bundle file holding several handouts */
+      try{const b=JSON.parse(await f.text());for(const x of (b&&b.files)||[]){const bin=atob(String(x.data||''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+        await put(String(x.name||''),new Blob([u],{type:String(x.type||'')}),String(x.name||'?'))}}catch(err){skipped.push(f.name)}
+      continue}
+    const base=f.name.replace(/ \(\d+\)(?=\.\w+$)/,'');await put(base,new Blob([await f.arrayBuffer()],{type:f.type}),f.name)}
   renderDocs();$('status').textContent=(added?added+' private handout'+(added>1?'s':'')+' added to this iPad. ':'')+(skipped.length?'Not recognised: '+skipped.join(', ')+'. Use the files exactly as sent.':'')};
 function chipRow(list,sel,key){return `<div class="chips">${list.map((x,i)=>`<button class="chip" type="button" data-${key}="${i}" aria-pressed="${sel.includes(x)}">${esc(x)}</button>`).join('')}</div>`}
 function renderCheck(){const c=C();document.querySelector('[data-title]').innerHTML=esc(T().name)+' suitability checklist';

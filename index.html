@@ -472,7 +472,10 @@ const NOIMG=[
 const STEPNAMES=['Oil cleanse','Cleanse','Toner','Essence','Serum','Treat','Eye cream','Moisturise','SPF','Mask','Exfoliate'];
 // ---------- storage (product photos only) ----------
 function loadLib(){try{LIB=JSON.parse(localStorage.getItem('kl-rv-lib')||'[]')}catch(e){LIB=[]}}
-function saveLib(){try{localStorage.setItem('kl-rv-lib',JSON.stringify(LIB))}catch(e){status('Couldn’t remember that photo on this device (storage full or blocked). It still works for this video.')}}
+let libFull=false;
+function saveLib(){try{localStorage.setItem('kl-rv-lib',JSON.stringify(LIB));libFull=false;return true}catch(e){libFull=true;status('The photo store on this iPad is full, so this photo works for this video only and won’t be there next time. Delete a few old photos in “Pick a product photo” (tap the ✕ on ones you don’t use) and add it again.');return false}}
+// iPad Safari can't save WebP, and PNG photos soon fill the iPad's small photo store, so fall back to a JPEG on white (the video shows photos on a white card anyway)
+function encPhoto(c){let d=c.toDataURL('image/webp',0.86);if(d.startsWith('data:image/webp'))return d;const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);g.drawImage(c,0,0);return o.toDataURL('image/jpeg',0.85)}
 function toImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
 // ---------- plan state ----------
 let plan={from:'Dr Jodie',subtitle:'Grounded in Korean skincare philosophy',contact:'085 183 3428 · @koralawleraesthetics',
@@ -606,17 +609,17 @@ async function addPhoto(e){const f=e.target.files[0];if(!f)return;status('Prepar
   if(window.KLFill&&KLFill.readCard){try{status('Reading the product card…');const card=await KLFill.readCard(f,()=>{});
     if(card){e.target.value='';const src=card.thumb||null;let id=card.img||null;
       if(!id&&src){const k=Math.min(1,520/Math.max(src.width,src.height));const c=document.createElement('canvas');c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
-        let data=c.toDataURL('image/webp',0.86);if(!data.startsWith('data:image/webp'))data=c.toDataURL('image/png');id=await addLibImage(card.product,card.short,card.how,data,card.title)}
-      dlg.close();status('Filled in from the card: '+card.product+'. Check the details.');pickCb&&pickCb(id,card);return}}catch(err){status('That card couldn’t be read, so it was saved as a plain photo. Type the product name in.')}}const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+        let data=encPhoto(c);id=await addLibImage(card.product,card.short,card.how,data,card.title)}
+      dlg.close();if(!libFull)status('Filled in from the card: '+card.product+'. Check the details.');pickCb&&pickCb(id,card);return}}catch(err){status('That card couldn’t be read, so it was saved as a plain photo. Type the product name in.')}}const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
   const im=await toImg(url);e.target.value='';if(!im){status('That photo couldn’t be opened. Try another one.');return}
   let c=document.createElement('canvas');const s=Math.min(1,520/Math.max(im.width,im.height));c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   // keep the photo's own background: it now sits on a white card in the video, so cream packaging no longer disappears
-  let data=c.toDataURL('image/webp',0.86);if(!data.startsWith('data:image/webp'))data=c.toDataURL('image/png');
+  let data=encPhoto(c);
   // a plain product photo: try reading the label to work out which product it is
   let info=null;if(!($('#pick-name').value||'').trim()&&window.KLFill&&KLFill.matchPhoto){try{status('Reading the label…');info=await KLFill.matchPhoto(f,allProducts())}catch(err){}}
   const id='u'+Date.now();const nm=(info&&info.product)||($('#pick-name').value||'').trim()||('My product '+(LIB.length+1));
   LIB=LIB.filter(x=>x.name.toLowerCase()!==nm.toLowerCase());
-  IMG[id]=await toImg(data);LIB.push({id,name:nm,short:(info&&info.short)||shortOf(nm),how:(info&&info.how)||'',step:(info&&info.title)||'',data});saveLib();renderLists();dlg.close();status(info&&info.guess?'Read from the label: “'+nm+'”. It isn’t in your product list yet, so add the brand if it’s missing and check the step and how-to.':info?'Recognised '+nm+' from the label. Check the details.':'Photo saved as “'+nm+'”. Type the product name in.');pickCb&&pickCb(id,info)}
+  IMG[id]=await toImg(data);LIB.push({id,name:nm,short:(info&&info.short)||shortOf(nm),how:(info&&info.how)||'',step:(info&&info.title)||'',data});const kept=saveLib();renderLists();dlg.close();if(kept)status(info&&info.guess?'Read from the label: “'+nm+'”. It isn’t in your product list yet, so add the brand if it’s missing and check the step and how-to.':info?'Recognised '+nm+' from the label. Check the details.':'Photo saved as “'+nm+'”. Type the product name in.');pickCb&&pickCb(id,info)}
 $('#upload').addEventListener('change',addPhoto);$('#snap').addEventListener('change',addPhoto);
 // ---------- preview ----------
 function loop(t0,s0){const go=now=>{if(!playing)return;T=s0+(now-t0)/1000;if(T>=R.total){T=R.total-0.01;playing=false;$('#play').textContent='▶ Play';draw();return}draw();raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
@@ -712,7 +715,7 @@ async function addLibImage(name,short,how,data,step){const id='u'+Date.now()+Mat
   IMG[id]=await toImg(data);LIB.push({id,name,short:short||shortOf(name),how:how||'',step:step||'',data});saveLib();renderLists();return id}
 window.KL_ROUTINE_API={getPlan:()=>plan,products:allProducts,changed,status,addLib:async(n,sh,h,d)=>{const im=await toImg(d);if(!im)return null;
   let c=document.createElement('canvas');const k=Math.min(1,520/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  let data=c.toDataURL('image/webp',0.86);if(!data.startsWith('data:image/webp'))data=c.toDataURL('image/png');return addLibImage(n,sh,h,data)}};
+  let data=encPhoto(c);return addLibImage(n,sh,h,data)}};
 // ---------- boot ----------
 let nrArmed=0;$('#new-routine').onclick=()=>{const b=$('#new-routine');if(!nrArmed){nrArmed=setTimeout(()=>{nrArmed=0;b.textContent='Start new routine'},4000);b.textContent='Tap again to clear';return}
   clearTimeout(nrArmed);nrArmed=0;b.textContent='Start new routine';const keepFrom=plan.from;const fresh=JSON.parse(JSON.stringify(DEFAULT_PLAN));plan.steps=fresh.steps;plan.tips=fresh.tips;plan.from=keepFrom;plan.advice='';
