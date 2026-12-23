@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-IE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>At Home with Jojo</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="At Home with Jojo"><meta name="theme-color" content="#0c1f4a">
+<meta name="claude:search" content="A home organiser app with a Christmas theme. It opens on a home screen with buttons for the Christmas menu checklist and the Christmas week planner. Snowy night sky and penguins in Santa hats.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:linear-gradient(180deg,#0c1f4a,#2a4f93);color:#fff;font:16px/1.5 "DM Sans",system-ui,sans-serif}
+h1{font:400 clamp(44px,9vw,72px)/1.05 "Instrument Serif",serif;text-align:center}
+#home{min-height:100%;padding:36px 16px;max-width:900px;margin:0 auto}
+.scene{display:block;width:100%;height:auto;margin:14px 0 22px}
+.tiles{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.tiles a{display:block;background:#fff;color:#16213a;text-decoration:none;border-radius:20px;padding:24px 20px;min-height:130px}
+.tiles b{display:block;font:400 34px/1.1 "Instrument Serif",serif;margin-bottom:6px}
+.tiles span{color:#5d6a86}
+#app{display:none;flex-direction:column;height:100dvh}
+nav{display:flex;gap:8px;padding:8px 10px;background:#0c1f4a}
+nav a{flex:1;text-align:center;min-height:44px;padding:10px 6px;border-radius:999px;border:2px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font-weight:500}
+nav a[aria-current]{background:#fff;color:#0c1f4a;border-color:#fff}
+iframe{flex:1;width:100%;border:0}
+#home{padding-top:calc(env(safe-area-inset-top,0px) + 36px)}
+nav{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+</style></head><body>
+<div id="home"><h1>At Home with Jojo</h1>
+<svg class="scene" viewBox="0 0 900 190" role="img" aria-label="Penguins in scarves and Santa hats on a snowy hill under a moon">
+    <defs>
+      <g id="pg">
+        <ellipse cx="0" cy="0" rx="30" ry="40" fill="#1b2233"/>
+        <ellipse cx="0" cy="8" rx="20" ry="30" fill="#fff"/>
+        <circle cx="0" cy="-34" r="22" fill="#1b2233"/>
+        <ellipse cx="-8" cy="-34" rx="8" ry="10" fill="#fff"/><ellipse cx="8" cy="-34" rx="8" ry="10" fill="#fff"/>
+        <circle cx="-7" cy="-34" r="3.4" fill="#1b2233"/><circle cx="7" cy="-34" r="3.4" fill="#1b2233"/>
+        <circle cx="-6" cy="-35.4" r="1.1" fill="#fff"/><circle cx="8" cy="-35.4" r="1.1" fill="#fff"/>
+        <path d="M-6 -26 L6 -26 L0 -18 Z" fill="#f4a024"/>
+        <ellipse cx="-14" cy="-26" rx="4" ry="2.5" fill="#ff9fb0" opacity=".7"/><ellipse cx="14" cy="-26" rx="4" ry="2.5" fill="#ff9fb0" opacity=".7"/>
+        <path d="M-30 -6 Q-44 12 -32 26 Q-28 10 -26 -2 Z" fill="#1b2233"/>
+        <path d="M30 -6 Q44 12 32 26 Q28 10 26 -2 Z" fill="#1b2233"/>
+        <ellipse cx="-12" cy="40" rx="11" ry="5" fill="#f4a024"/><ellipse cx="12" cy="40" rx="11" ry="5" fill="#f4a024"/>
+      </g>
+      <g id="hat"><path d="M-22 -48 Q0 -90 26 -66 L20 -46 Z" fill="#d6303c"/><rect x="-24" y="-52" width="48" height="10" rx="5" fill="#fff"/><circle cx="27" cy="-66" r="6" fill="#fff"/></g>
+      <g id="scarf"><path d="M-20 -16 Q0 -8 20 -16 L20 -8 Q0 0 -20 -8 Z" fill="#f2c14e"/><path d="M10 -10 L18 12 L10 12 L4 -8 Z" fill="#f2c14e"/></g>
+    </defs>
+    <circle cx="780" cy="44" r="28" fill="#fdf6d8" opacity=".95"/>
+    <circle cx="120" cy="30" r="2" fill="#fff"/><circle cx="300" cy="18" r="1.6" fill="#fff"/><circle cx="520" cy="34" r="2" fill="#fff"/><circle cx="660" cy="14" r="1.6" fill="#fff"/><circle cx="420" cy="60" r="1.4" fill="#fff"/>
+    <path d="M60 150 l22 -46 l22 46 Z M68 130 l14 -40 l14 40Z" fill="#1f6b48"/><rect x="78" y="150" width="8" height="10" fill="#6b4226"/><circle cx="82" cy="90" r="5" fill="#f2c14e"/>
+    <path d="M800 156 l26 -58 l26 58 Z M808 128 l18 -46 l18 46Z" fill="#1f6b48"/><rect x="822" y="156" width="8" height="10" fill="#6b4226"/><circle cx="826" cy="80" r="5" fill="#f2c14e"/>
+    <path d="M0 160 Q150 120 320 150 T640 140 T900 150 V190 H0 Z" fill="#f6f9ff"/>
+    <use href="#pg" transform="translate(250 128) scale(.9)"/><use href="#hat" transform="translate(250 128) scale(.9)"/>
+    <use href="#pg" transform="translate(340 132) scale(.7)"/><use href="#scarf" transform="translate(340 132) scale(.7)"/>
+    <use href="#pg" transform="translate(560 126) scale(1)"/><use href="#scarf" transform="translate(560 126)"/><use href="#hat" transform="translate(560 126)"/>
+    <use href="#pg" transform="translate(640 138) scale(.55)"/><use href="#hat" transform="translate(640 138) scale(.55)"/>
+    <rect x="430" y="136" width="44" height="30" rx="4" fill="#d6303c"/><rect x="448" y="136" width="8" height="30" fill="#f2c14e"/><rect x="430" y="146" width="44" height="7" fill="#f2c14e"/>
+    <path d="M452 136 q-14 -14 -4 -16 q6 0 4 16 q2 -16 10 -14 q8 4 -10 14" fill="none" stroke="#f2c14e" stroke-width="3"/>
+  </svg>
+<div class="tiles">
+<a href="#menu"><b>Christmas menu</b><span>Dishes, shopping list and cooking plan</span></a>
+<a href="#planner"><b>Christmas planner</b><span>22 December to 4 January</span></a>
+</div></div>
+<div id="app"><nav><a href="#home">Home</a><a href="#menu">Menu</a><a href="#planner">Planner</a></nav><iframe id="f" title="At Home with Jojo section"></iframe></div>
+<script>{
+const show=()=>{const h=location.hash.slice(1),on=h==='menu'||h==='planner';
+document.getElementById('home').style.display=on?'none':'block';
+document.getElementById('app').style.display=on?'flex':'none';
+const f=document.getElementById('f');
+if(on&&f.dataset.p!==h){f.dataset.p=h;f.src=h+'.html'}
+document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+addEventListener('hashchange',show);show();
+}</script></body></html>
