@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas week planner</title>
+<meta name="claude:search" content="A Christmas-themed week planner covering 22 December to 4 January, laid out as two weekly grids plus the first Monday back. Each day card shows set plans such as clinic days, shifts and bank holidays, and you can add, tick off and remove your own items. Snowy night sky, falling snow and penguins in scarves and Santa hats. Also a holiday schedule, festive calendar or advent-style weekly planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#0c1f4a;--sky2:#14306b;--snow:#f6f9ff;--card:#ffffff;--ink:#16213a;--soft:#5d6a86;--red:#d6303c;--gold:#f2c14e;--ice:#dce9fb;--green:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 60%,#2a4f93 100%) fixed;color:var(--snow);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;margin:0;line-height:1.05}
+#flakes{position:fixed;inset:0;pointer-events:none;z-index:0}
+.flake{position:absolute;top:-10px;color:#fff;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+@media(prefers-reduced-motion:reduce){.flake{animation:none;display:none}}
+main{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:0 16px 40px}
+header{position:relative;padding:28px 0 0;text-align:center}
+header h1{font-size:clamp(40px,7vw,64px);color:#fff}
+header p{margin:6px 0 0;color:var(--ice);font-size:17px}
+.scene{display:block;width:100%;max-width:900px;height:auto;margin:8px auto -6px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.tabs button{font:500 16px "DM Sans",sans-serif;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--sky);border-color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wk h2{font-size:34px;color:#fff;margin:6px 0 14px;text-align:center}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}}
+.day{position:relative;background:var(--card);color:var(--ink);border-radius:18px;padding:14px 12px 12px;display:flex;flex-direction:column;min-height:240px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.day::before{content:"";position:absolute;left:0;right:0;top:-7px;height:16px;border-radius:18px 18px 10px 10px;background:radial-gradient(circle at 10px 10px,#fff 9px,transparent 10px) 0 0/26px 16px repeat-x;filter:drop-shadow(0 -1px 0 rgba(255,255,255,.6))}
+.day.past{opacity:.55}
+.day.today{outline:3px solid var(--gold)}
+.dname{font-size:13px;color:var(--soft);font-weight:500}
+.dnum{font-family:"Instrument Serif",serif;font-size:40px;line-height:1;color:var(--ink)}
+.dnum small{font-size:18px;color:var(--soft)}
+.tag{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:var(--red)}
+.today .tag.now{color:#9a6a00}
+ul{list-style:none;margin:10px 0 8px;padding:0;display:grid;gap:6px;flex:1;align-content:start}
+li{display:flex;gap:6px;align-items:flex-start;font-size:15px;line-height:1.35;border-radius:10px;padding:6px 6px 6px 8px;background:#f3f6fc}
+li.k-clinic{background:#e7ecff;border-left:4px solid #2c47c9}
+li.k-vhi{background:#e6f4ec;border-left:4px solid var(--green)}
+li.k-hol{background:#fde9ea;border-left:4px solid var(--red)}
+li.k-admin{background:#fff5dc;border-left:4px solid var(--gold)}
+li.done span{text-decoration:line-through;color:var(--soft)}
+li span{flex:1;cursor:pointer}
+li button{border:0;background:none;color:var(--soft);font-size:18px;line-height:1;width:28px;height:28px;cursor:pointer;flex:none;border-radius:6px}
+form{display:flex;gap:6px}
+form input{flex:1;font:16px "DM Sans",sans-serif;padding:8px 10px;border-radius:10px;border:1.5px solid #ccd6ea;min-height:44px;color:var(--ink);background:#fff}
+form button{min-width:44px;min-height:44px;border-radius:10px;border:0;background:var(--red);color:#fff;font-size:22px;cursor:pointer}
+.side{display:grid;gap:12px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-top:22px}
+@media(max-width:760px){.side{grid-template-columns:minmax(0,1fr)}}
+.box{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);border-radius:18px;padding:16px}
+.box h3{font-size:28px;color:#fff;margin-bottom:8px}
+.box li{background:rgba(255,255,255,.95);color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--ice)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{font-size:13px;color:var(--ice);text-align:center;margin-top:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="flakes" aria-hidden="true"></div>
+<main>
+<header>
+  <h1>Christmas week planner</h1>
+  <p>Tuesday 22 December to Monday 4 January</p>
+  <svg class="scene" viewBox="0 0 900 190" role="img" aria-label="Penguins in scarves and Santa hats on a snowy hill under a moon">
+    <defs>
+      <g id="pg">
+        <ellipse cx="0" cy="0" rx="30" ry="40" fill="#1b2233"/>
+        <ellipse cx="0" cy="8" rx="20" ry="30" fill="#fff"/>
+        <circle cx="0" cy="-34" r="22" fill="#1b2233"/>
+        <ellipse cx="-8" cy="-34" rx="8" ry="10" fill="#fff"/><ellipse cx="8" cy="-34" rx="8" ry="10" fill="#fff"/>
+        <circle cx="-7" cy="-34" r="3.4" fill="#1b2233"/><circle cx="7" cy="-34" r="3.4" fill="#1b2233"/>
+        <circle cx="-6" cy="-35.4" r="1.1" fill="#fff"/><circle cx="8" cy="-35.4" r="1.1" fill="#fff"/>
+        <path d="M-6 -26 L6 -26 L0 -18 Z" fill="#f4a024"/>
+        <ellipse cx="-14" cy="-26" rx="4" ry="2.5" fill="#ff9fb0" opacity=".7"/><ellipse cx="14" cy="-26" rx="4" ry="2.5" fill="#ff9fb0" opacity=".7"/>
+        <path d="M-30 -6 Q-44 12 -32 26 Q-28 10 -26 -2 Z" fill="#1b2233"/>
+        <path d="M30 -6 Q44 12 32 26 Q28 10 26 -2 Z" fill="#1b2233"/>
+        <ellipse cx="-12" cy="40" rx="11" ry="5" fill="#f4a024"/><ellipse cx="12" cy="40" rx="11" ry="5" fill="#f4a024"/>
+      </g>
+      <g id="hat"><path d="M-22 -48 Q0 -90 26 -66 L20 -46 Z" fill="#d6303c"/><rect x="-24" y="-52" width="48" height="10" rx="5" fill="#fff"/><circle cx="27" cy="-66" r="6" fill="#fff"/></g>
+      <g id="scarf"><path d="M-20 -16 Q0 -8 20 -16 L20 -8 Q0 0 -20 -8 Z" fill="#f2c14e"/><path d="M10 -10 L18 12 L10 12 L4 -8 Z" fill="#f2c14e"/></g>
+    </defs>
+    <circle cx="780" cy="44" r="28" fill="#fdf6d8" opacity=".95"/>
+    <circle cx="120" cy="30" r="2" fill="#fff"/><circle cx="300" cy="18" r="1.6" fill="#fff"/><circle cx="520" cy="34" r="2" fill="#fff"/><circle cx="660" cy="14" r="1.6" fill="#fff"/><circle cx="420" cy="60" r="1.4" fill="#fff"/>
+    <path d="M60 150 l22 -46 l22 46 Z M68 130 l14 -40 l14 40Z" fill="#1f6b48"/><rect x="78" y="150" width="8" height="10" fill="#6b4226"/><circle cx="82" cy="90" r="5" fill="#f2c14e"/>
+    <path d="M800 156 l26 -58 l26 58 Z M808 128 l18 -46 l18 46Z" fill="#1f6b48"/><rect x="822" y="156" width="8" height="10" fill="#6b4226"/><circle cx="826" cy="80" r="5" fill="#f2c14e"/>
+    <path d="M0 160 Q150 120 320 150 T640 140 T900 150 V190 H0 Z" fill="#f6f9ff"/>
+    <use href="#pg" transform="translate(250 128) scale(.9)"/><use href="#hat" transform="translate(250 128) scale(.9)"/>
+    <use href="#pg" transform="translate(340 132) scale(.7)"/><use href="#scarf" transform="translate(340 132) scale(.7)"/>
+    <use href="#pg" transform="translate(560 126) scale(1)"/><use href="#scarf" transform="translate(560 126)"/><use href="#hat" transform="translate(560 126)"/>
+    <use href="#pg" transform="translate(640 138) scale(.55)"/><use href="#hat" transform="translate(640 138) scale(.55)"/>
+    <rect x="430" y="136" width="44" height="30" rx="4" fill="#d6303c"/><rect x="448" y="136" width="8" height="30" fill="#f2c14e"/><rect x="430" y="146" width="44" height="7" fill="#f2c14e"/>
+    <path d="M452 136 q-14 -14 -4 -16 q6 0 4 16 q2 -16 10 -14 q8 4 -10 14" fill="none" stroke="#f2c14e" stroke-width="3"/>
+  </svg>
+</header>
+
+<div class="tabs" role="tablist">
+  <button role="tab" id="t0" data-w="0">21 to 27 Dec</button>
+  <button role="tab" id="t1" data-w="1">28 Dec to 3 Jan</button>
+  <button role="tab" id="t2" data-w="2">Back on 4 Jan</button>
+  <button role="tab" id="t3" data-w="all">See it all</button>
+</div>
+
+<div id="weeks"></div>
+
+<div class="side">
+  <section class="box">
+    <h3>To do over the break</h3>
+    <ul id="todo"></ul>
+    <form data-day="todo"><input id="add-todo" placeholder="Add a to-do" aria-label="Add a to-do"><button aria-label="Add">+</button></form>
+  </section>
+  <section class="box">
+    <h3>Key</h3>
+    <div class="key">
+      <span><i style="background:#2c47c9"></i>Clinic</span>
+      <span><i style="background:#d6303c"></i>Holiday</span>
+      <span><i style="background:#f2c14e"></i>Admin</span>
+    </div>
+    <p style="font-size:14px;color:var(--ice);margin:12px 0 0">Tap an item to tick it off. Tap × to remove it. Your changes save on this device.</p>
+  </section>
+</div>
+</main>
+
+<script>
+{
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const FULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const key=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const SEED={
+ '2026-12-21':{items:[]},
+ '2026-12-22':{items:[]},
+ '2026-12-23':{items:[]},
+ '2026-12-24':{tag:'Christmas Eve',items:[]},
+ '2026-12-25':{tag:'Christmas Day',items:[]},
+ '2026-12-26':{tag:"St Stephen's Day",items:[]},
+ '2026-12-27':{items:[]},
+ '2026-12-28':{items:[]},
+ '2026-12-29':{items:[]},
+ '2026-12-30':{items:[]},
+ '2026-12-31':{tag:"New Year's Eve",items:[]},
+ '2027-01-01':{tag:"New Year's Day",items:[]},
+ '2027-01-02':{items:[]},
+ '2027-01-03':{items:[]},
+ '2027-01-04':{tag:'Clinic reopens',items:[['clinic','Clinic reopens']]}
+};
+const TODO=[];
+const WEEKS=[{t:'Week of 21 December',s:[2026,11,21],n:7},{t:'Week of 28 December',s:[2026,11,28],n:7},{t:'Back to it',s:[2027,0,4],n:1}];
+const now=new Date(),todayK=key(now.getFullYear(),now.getMonth(),now.getDate());
+const SK='xmas-planner-2026';
+let st;
+try{st=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){st=null}
+if(!st||!st.days){st={days:{},w:null};for(const k in SEED)st.days[k]=SEED[k].items.map(([c,t],i)=>({id:k+'s'+i,c,t,d:false}));st.days.todo=TODO.map(([c,t],i)=>({id:'todo'+i,c,t,d:false}))}
+if(st.w==null)st.w=todayK>='2027-01-04'?'2':todayK>='2026-12-28'?'1':'0';
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const li=(k,it)=>`<li class="k-${it.c||'x'}${it.d?' done':''}" data-k="${k}" data-id="${esc(it.id)}"><span>${esc(it.t)}</span><button aria-label="Remove">×</button></li>`;
+const dayCard=dt=>{
+  const k=key(dt.getFullYear(),dt.getMonth(),dt.getDate()),s=SEED[k]||{},items=st.days[k]||[];
+  const cls=k===todayK?' today':k<todayK?' past':'';
+  return `<article class="day${cls}"><div class="dname">${FULL[dt.getDay()]}</div><div class="dnum">${dt.getDate()} <small>${MON[dt.getMonth()]}</small></div>${k===todayK?'<span class="tag now">Today</span>':s.tag?`<span class="tag">${esc(s.tag)}</span>`:''}<ul>${items.map(it=>li(k,it)).join('')}</ul><form data-day="${k}"><input id="add-${k}" placeholder="Add" aria-label="Add a plan for ${FULL[dt.getDay()]} ${dt.getDate()} ${MON[dt.getMonth()]}"><button aria-label="Add">+</button></form></article>`;
+};
+const render=()=>{
+  document.getElementById('weeks').innerHTML=WEEKS.map((w,i)=>{
+    const ds=[...Array(w.n)].map((_,j)=>new Date(w.s[0],w.s[1],w.s[2]+j));
+    return `<section class="wk" ${st.w==='all'||st.w==i?'':'hidden'}><h2>${w.t}</h2><div class="grid"${w.n===1?' style="grid-template-columns:minmax(0,420px);justify-content:center"':''}>${ds.map(dayCard).join('')}</div></section>`;
+  }).join('');
+  document.getElementById('todo').innerHTML=(st.days.todo||[]).map(it=>li('todo',it)).join('');
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.w===String(st.w)));
+};
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.w=b.dataset.w;save();render()});
+document.addEventListener('click',e=>{
+  const l=e.target.closest('li[data-id]');if(!l)return;
+  const arr=st.days[l.dataset.k]||[],i=arr.findIndex(x=>x.id===l.dataset.id);if(i<0)return;
+  if(e.target.closest('button'))arr.splice(i,1);else arr[i].d=!arr[i].d;
+  save();render();
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,inp=f.querySelector('input'),t=inp.value.trim();if(!t)return;
+  const k=f.dataset.day;(st.days[k]=st.days[k]||[]).push({id:k+'u'+Date.now(),c:'',t,d:false});
+  save();render();const n=document.getElementById(inp.id);n&&n.focus();
+});
+render();
+const fl=document.getElementById('flakes');
+for(let i=0;i<40;i++){const s=document.createElement('span');s.className='flake';s.textContent='❄';s.style.left=Math.random()*100+'vw';s.style.fontSize=(8+Math.random()*14)+'px';s.style.animationDuration=(8+Math.random()*12)+'s';s.style.animationDelay=(-Math.random()*20)+'s';s.style.opacity=.4+Math.random()*.5;fl.appendChild(s)}
+}
+</script>
+</body>
+</html>
